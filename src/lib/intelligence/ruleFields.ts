@@ -135,4 +135,14 @@ const VOLLEYBALL: RuleGroup[] = [
   ] },
 ];
 
-export const RULE_GROUPS: Partial<Record<SportKey, RuleGroup[]>> = { basketball: BASKETBALL, cricket: CRICKET, volleyball: VOLLEYBALL };
+const FUTSAL: RuleGroup[] = [
+  { title: "Match", fields: [
+    { key: "halfMinutes", label: "Minutes per half", kind: "int", min: 1, max: 60 },
+    { key: "extraTimeMinutes", label: "Extra time, minutes per half", kind: "int", min: 0, max: 30, help: "0: a level knockout match goes straight to penalties" },
+    { key: "playersOnCourt", label: "Players on court", kind: "int", min: 1, max: 11 },
+    { key: "timeoutsPerHalf", label: "Timeouts per team each half", kind: "int", min: 0, max: 5 },
+    { key: "accumulatedFoulLimit", label: "Team fouls in a half before 10 m kicks", kind: "int", min: 1, max: 20, help: "Futsal: 5. The 6th foul and every one after gives a 10 m kick" },
+  ] },
+];
+
+export const RULE_GROUPS: Partial<Record<SportKey, RuleGroup[]>> = { basketball: BASKETBALL, cricket: CRICKET, volleyball: VOLLEYBALL, futsal: FUTSAL };

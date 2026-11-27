@@ -193,7 +193,7 @@ export default function TournamentControlCenter({
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          {/* Event-based live scoring (basketball, cricket, volleyball ...). Futsal keeps the score entry in the Fixtures tab. */}
+          {/* Event-based live scoring (basketball, cricket, volleyball, futsal ...). Futsal matches can still take a final score in the Fixtures tab. */}
           {sportKeyFor(tournament.sport) && (
             <Link href={`/tournaments/${tournament.id}/score`} className="tc-btn primary" style={{ textDecoration: "none" }}>Live scoring</Link>
           )}

@@ -61,6 +61,6 @@ Add `scripts/intelligence/<sport>.test.mjs` and its name to `run-all.mjs`. Use `
 
 Run `npm run test:intelligence`.
 
-## Moving football onto events
+## Football
 
-Football is deliberately not registered. To move it: write `sports/football.ts` (goals, cards, periods, extra time, penalty shoot-out), register it under the key `futsal`, and add a pad. Its `mirrorScore` and the existing `record_match_result()` call already cover extra time and penalties on the fixture row. Until then, futsal tournaments keep the score entry in the Fixtures tab.
+Football is registered as `futsal` (see `08-futsal.md`). Its `mirrorScore` carries the score after the halves, after extra time and the shoot-out for `record_match_result()`.

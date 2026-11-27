@@ -340,10 +340,12 @@ export default function FixturesTab({
   // Only one of those can hold its result, so the row offers what fits (see MatchRow).
   const basketball = sportKeyFor(tournament.sport) === "basketball";
   const volleyball = sportKeyFor(tournament.sport) === "volleyball";
+  // futsal: a match is scored goal by goal in the live scorer, or its final score is typed here afterwards
+  const futsal = sportKeyFor(tournament.sport) === "futsal";
   const [vbEntry, setVbEntry] = useState<TournamentMatch | null>(null);
   const [bbModes, setBbModes] = useState<Record<string, { contestId: string; mode: "box" | "live" }>>({});
   // cricket too: a match in the live scorer keeps its result there
-  const tracksScorer = basketball || volleyball || sportKind === "cricket";
+  const tracksScorer = basketball || volleyball || futsal || sportKind === "cricket";
   const [boxScoring, setBoxScoring] = useState<{ match: TournamentMatch; prefill: { a: number | null; b: number | null } } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
@@ -798,7 +800,8 @@ export default function FixturesTab({
                     sportKind={sportKind}
                     liveScoringHref={liveScoringHref}
                     basketball={bbFor(m)}
-                    scoredLive={sportKind === "cricket" && bbModes[m.id] ? { scorerHref: `/tournaments/${tournament.id}/score/${bbModes[m.id].contestId}`, centreHref: `/tournaments/${tournament.id}/live/${bbModes[m.id].contestId}` } : null}
+                    futsal={futsal}
+                    scoredLive={(sportKind === "cricket" || futsal) && bbModes[m.id] ? { scorerHref: `/tournaments/${tournament.id}/score/${bbModes[m.id].contestId}`, centreHref: `/tournaments/${tournament.id}/live/${bbModes[m.id].contestId}` } : null}
                     onOpenScorer={() => run(async () => {
                       const c = await openMatchContest(m.id);
                       if (!isActionError(c)) router.push(`/tournaments/${tournament.id}/score/${c.id}`);
@@ -1128,7 +1131,7 @@ function VolleyballGroups({ teams, pending, onSave }: { teams: TournamentTeam[];
   );
 }
 
-function MatchRow({ match, teams, matches, teamName, sportKind, liveScoringHref, basketball, volleyball, scoredLive, onOpenScorer, onBoxScore, drawless, drawlessHint, onResult, onLiveScore, onCricketResult, onRecordStats, onSetTime, onSetStatus, onUpdateTeams, onDelete, onMoveUp, onMoveDown, pending, selected, onToggleSelect }: {
+function MatchRow({ match, teams, matches, teamName, sportKind, liveScoringHref, basketball, volleyball, futsal, scoredLive, onOpenScorer, onBoxScore, drawless, drawlessHint, onResult, onLiveScore, onCricketResult, onRecordStats, onSetTime, onSetStatus, onUpdateTeams, onDelete, onMoveUp, onMoveDown, pending, selected, onToggleSelect }: {
   match: TournamentMatch;
   teams: TournamentTeam[];
   matches: TournamentMatch[];
@@ -1139,7 +1142,8 @@ function MatchRow({ match, teams, matches, teamName, sportKind, liveScoringHref,
   basketball: { mode: "none" | "box" | "live"; scorerHref: string | null; centreHref: string | null } | null;
   // volleyball shares those modes: scored live, or the final set scores entered afterwards
   volleyball: boolean;
-  // cricket: this match is in the live scorer, which holds its result
+  futsal: boolean;
+  // cricket and futsal: this match is in the live scorer, which holds its result
   scoredLive: { scorerHref: string; centreHref: string } | null;
   // basketball: open this match in the live scorer
   onOpenScorer: () => void;
@@ -1399,7 +1403,8 @@ function MatchRow({ match, teams, matches, teamName, sportKind, liveScoringHref,
         ) : "—"}
       </td>
       <td className="tc-fx-act">
-        {!liveScoringHref && match.status === "completed" && match.team_a_id && match.team_b_id && match.score_a !== null && match.score_b !== null && (
+        {/* futsal scored live: the figures come from the scorer, and this is where player of the match is picked */}
+        {(!liveScoringHref || futsal) && match.status === "completed" && match.team_a_id && match.team_b_id && match.score_a !== null && match.score_b !== null && (
           <button className="tc-btn" disabled={pending} onClick={onRecordStats} style={{ padding: "6px 10px", marginRight: 6 }}>Player stats</button>
         )}
         <button
@@ -1563,13 +1568,24 @@ function MatchRow({ match, teams, matches, teamName, sportKind, liveScoringHref,
               </div>
             )}
           </div>
+        ) : futsal && scoredLive ? (
+          <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+            <Link className="tc-btn primary" href={scoredLive.scorerHref} style={{ padding: "6px 10px", fontSize: 11.5, textDecoration: "none" }}>{done ? "Open in scorer" : "Score live"}</Link>
+            <Link className="tc-btn" href={scoredLive.centreHref} style={{ padding: "6px 10px", fontSize: 11.5, textDecoration: "none" }}>Match centre</Link>
+            <span className="tc-dim" style={{ fontSize: 11 }}>Scored goal by goal: fix goals and cards in the scorer.</span>
+          </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
             {/* Live scoring: "Start match" puts it live at 0 : 0, then each
                 +1 pushes the new score straight to the public pages. The
                 inputs below correct it ("Update live score") or finish it
                 ("Full-time", which records the result and advances the winner). */}
-            {!done && liveScoringHref ? (
+            {!done && futsal ? (
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <button className="tc-btn primary" disabled={pending} style={{ padding: "8px 14px", fontSize: 12.5 }} onClick={onOpenScorer}>Score live</button>
+                <span className="tc-dim" style={{ fontSize: 11 }}>goals, cards, line-ups and the clock, live on the match centre. Or enter the final score below.</span>
+              </div>
+            ) : !done && liveScoringHref ? (
               <Link className="tc-btn primary" href={liveScoringHref} style={{ padding: "6px 10px", fontSize: 11.5, textDecoration: "none" }}>
                 Score live
               </Link>

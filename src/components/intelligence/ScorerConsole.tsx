@@ -13,6 +13,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { bulkCorrectContest, correctContestEvent, getContestEvents, insertContestEvent, getRuleDefaults, recalculateContest, recordContestEvent, setContestRules } from "@/lib/intelligence/actions";
 import { BasketballScorerSide } from "./basketball/BasketballScorerSide";
+import { FutsalScorerSide } from "./futsal/FutsalScorerSide";
 import type { CricketBulkEdit } from "@/lib/intelligence/sports/cricketEdits";
 import { isActionError } from "@/lib/actionError";
 import type { Issue } from "@/lib/intelligence/core/types";
@@ -67,12 +68,12 @@ export default function ScorerConsole({ initial, tournamentName }: { initial: Co
   }, [queue, storageKey]);
 
   const refreshTimeline = useCallback(async () => {
-    if (initial.sport !== "cricket" && initial.sport !== "basketball") {
+    if (initial.sport !== "cricket" && initial.sport !== "basketball" && initial.sport !== "futsal") {
       const res = await getContestEvents(initial.id, { limit: 30 });
       if (!isActionError(res)) setEntries(res.entries);
       return;
     }
-    // cricket's commentary and basketball's play by play list every event, and any of them can be edited: read the whole match
+    // cricket's commentary, basketball's play by play and futsal's goal list show every event, and any of them can be edited: read the whole match
     const all: TimelineEntry[] = [];
     let before: number | undefined;
     for (let page = 0; page < 20; page++) {
@@ -224,6 +225,7 @@ export default function ScorerConsole({ initial, tournamentName }: { initial: Co
   const sides = contest.context.sides;
   const inPlay = st === "live" || st === "paused";
   const cricket = contest.sport === "cricket";
+  const futsal = contest.sport === "futsal";
   // cricket ends early with a result the organiser names; elsewhere Complete match says why it cannot yet
   const undecided = cricket && inPlay && !!completionBlocked(shown);
   const padUndo = { last: findLast, run: (e: TimelineEntry) => void correct(e, "Undone by the scorer"), disabled: busy || queue.length > 0 || contest.lastSeq === 0 };
@@ -259,7 +261,8 @@ export default function ScorerConsole({ initial, tournamentName }: { initial: Co
           <div className="si-card si-grid">
             <div className="si-row">
               {st === "scheduled" || st === "postponed" ? <button type="button" className="si-btn primary" onClick={() => send("MATCH_START")}>Start match</button> : null}
-              {st === "live" ? <button type="button" className="si-btn" onClick={() => withReason("MATCH_PAUSE", "Reason for the pause (optional)")}>Pause</button> : null}
+              {/* futsal pauses its match clock from the pad: a paused match there still takes cards and substitutions */}
+              {st === "live" && !futsal ? <button type="button" className="si-btn" onClick={() => withReason("MATCH_PAUSE", "Reason for the pause (optional)")}>Pause</button> : null}
               {st === "paused" ? <button type="button" className="si-btn primary" onClick={() => send("MATCH_RESUME")}>Resume</button> : null}
               {/* basketball finishes from its pad ("Finish game"), which appears once the last quarter is over */}
               {undecided ? <EndMatchEarly contest={shown} onEnd={(result, reason) => send("MATCH_COMPLETE", { result, reason })} /> : null}
@@ -320,6 +323,19 @@ export default function ScorerConsole({ initial, tournamentName }: { initial: Co
                 {report ? <RecalcReport report={report} /> : null}
               </details>
             </CricketScorerSide>
+          ) : futsal ? (
+            <FutsalScorerSide contest={shown} entries={entries} busy={busy || queue.length > 0}
+              onEdit={(e, type, payload, reason) => void correct(e, reason, { type, payload })}
+              onRemove={(e, reason) => void correct(e, reason)}>
+              <div className="si-chart-head">
+                <h2 className="si-h2" style={{ margin: 0 }}>History</h2>
+              </div>
+              <Timeline entries={entries.slice(0, 60)} onCorrect={busy ? undefined : onCorrect} />
+              <div className="si-row" style={{ marginTop: 12 }}>
+                <button type="button" className="si-btn small" disabled={busy} onClick={recalc}>Recalculate from events</button>
+              </div>
+              {report ? <RecalcReport report={report} /> : null}
+            </FutsalScorerSide>
           ) : contest.sport === "basketball" ? (
             <BasketballScorerSide contest={shown} entries={entries} busy={busy}
               onEdit={(e, type, payload, reason) => void correct(e, reason, { type, payload })}

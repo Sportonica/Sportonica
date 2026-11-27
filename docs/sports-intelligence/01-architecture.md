@@ -149,7 +149,7 @@ Two small additions to existing components: a "Live scorer" link in the organize
 
 ## 7. What is deliberately not changed
 
-- **Football stays on its current path.** The existing score entry, `update_live_score`, player stats modal and their SQL are untouched. No football engine is registered, so nothing about futsal tournaments changes. Moving football onto events later means writing one engine file; section 3.2 is the contract.
+- **Football at first stayed on its current path.** It now has an engine too (`08-futsal.md`); the Fixtures tab's final-score entry and player stats form remain for matches not scored live.
 - The existing cricket totals form and running results keep working. Event scoring is an additional path, chosen per match.
 - `getSportKind()` is not modified.
 

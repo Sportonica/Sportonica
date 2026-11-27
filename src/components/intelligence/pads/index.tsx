@@ -10,6 +10,7 @@ import CricketPad from "./CricketPad";
 import SwimmingPad from "./SwimmingPad";
 import TennisPad from "./TennisPad";
 import VolleyballPad from "./VolleyballPad";
+import FutsalPad from "./FutsalPad";
 import RallyPad, { type RallyPadConfig } from "./RallyPad";
 import type { PadProps } from "./shared";
 
@@ -40,4 +41,5 @@ export const PADS: Record<SportKey, ComponentType<PadProps>> = {
   badminton: rally(BADMINTON),
   pickleball: rally(PICKLEBALL),
   volleyball: VolleyballPad,
+  futsal: FutsalPad,
 };
