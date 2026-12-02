@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { Download, X, Share } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 
-// Chrome fires this before showing its own install banner.
-interface InstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
+// Android visitors get the real app from Google Play instead of a
+// home-screen shortcut. iOS has no App Store build yet, so Safari keeps
+// the "Add to Home Screen" instruction.
+const PLAY_URL = "https://play.google.com/store/apps/details?id=com.sportonica.app";
 
-const DISMISS_KEY = "sportonica-install-dismissed";
+// A new key, so people who closed the old "add to home screen" banner
+// still see the Play Store one once.
+const DISMISS_KEY = "sportonica-play-dismissed";
 const SNOOZE_DAYS = 7;
 
 function isSnoozed() {
@@ -23,7 +24,7 @@ function isSnoozed() {
 }
 
 export default function PWARegister() {
-  const [deferred, setDeferred] = useState<InstallPromptEvent | null>(null);
+  const [showPlay, setShowPlay] = useState(false);
   const [showIOS, setShowIOS] = useState(false);
   const [hidden, setHidden] = useState(true);
 
@@ -58,25 +59,28 @@ export default function PWARegister() {
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (standalone || isSnoozed()) return;
 
-    // 2. Android/desktop: capture the install prompt.
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferred(e as InstallPromptEvent);
-      setHidden(false);
-    };
+    // 2. Never offer the website as an installable app — on Android the
+    // Play Store app replaces it. Swallowing the event stops Chrome's own
+    // "Install app" prompt from competing with the Play banner.
+    const onPrompt = (e: Event) => e.preventDefault();
     window.addEventListener("beforeinstallprompt", onPrompt);
 
-    // 3. iOS has no prompt event — Safari needs a manual instruction.
     const ua = window.navigator.userAgent;
+    const isAndroid = /Android/i.test(ua);
     const isIOS = /iPad|iPhone|iPod/.test(ua);
     const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-    if (isIOS && isSafari) {
-      // Give people a moment to look around before asking.
-      const t = setTimeout(() => { setShowIOS(true); setHidden(false); }, 12000);
-      return () => { clearTimeout(t); window.removeEventListener("beforeinstallprompt", onPrompt); };
+
+    // Give people a moment to look around before asking.
+    let t: ReturnType<typeof setTimeout> | undefined;
+    if (isAndroid) {
+      // 3. Android: point to the Play Store listing.
+      t = setTimeout(() => { setShowPlay(true); setHidden(false); }, 6000);
+    } else if (isIOS && isSafari) {
+      // 4. iOS has no app yet — Safari needs a manual instruction.
+      t = setTimeout(() => { setShowIOS(true); setHidden(false); }, 12000);
     }
 
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    return () => { clearTimeout(t); window.removeEventListener("beforeinstallprompt", onPrompt); };
   }, []);
 
   function dismiss() {
@@ -85,33 +89,27 @@ export default function PWARegister() {
     localStorage.setItem(DISMISS_KEY, String(Date.now()));
   }
 
-  async function install() {
-    if (!deferred) return;
-    await deferred.prompt();
-    await deferred.userChoice;
-    setDeferred(null);
-    setHidden(true);
-  }
-
-  if (hidden || (!deferred && !showIOS)) return null;
+  if (hidden || (!showPlay && !showIOS)) return null;
 
   return (
     <div className="pwa-bar">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/mark.png" alt="" className="pwa-mark" />
       <div className="pwa-copy">
-        <b>Add Sportonica to your home screen</b>
+        <b>{showIOS ? "Add Sportonica to your home screen" : "Get the Sportonica app"}</b>
         {showIOS ? (
           <small>
             Tap <Share size={12} style={{ verticalAlign: -2, color: "#006241" }} /> below,
             then <b style={{ opacity: .9 }}>Add to Home Screen</b>
           </small>
         ) : (
-          <small>Faster access to games, courts and your squads.</small>
+          <small>Free on Google Play. Faster, with match alerts.</small>
         )}
       </div>
-      {!showIOS && (
-        <button className="pwa-go" onClick={install}><Download size={14} /> Install</button>
+      {showPlay && (
+        <a className="pwa-go" href={PLAY_URL} target="_blank" rel="noopener" onClick={dismiss}>
+          <Download size={14} /> Google Play
+        </a>
       )}
       <button className="pwa-x" onClick={dismiss} aria-label="Dismiss"><X size={16} /></button>
       {showIOS && <span className="pwa-point" aria-hidden>▾</span>}
@@ -144,7 +142,7 @@ export default function PWARegister() {
           display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
           background: #006241; color: #ffffff; border: none; border-radius: 10px;
           padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
-          font-family: inherit;
+          font-family: inherit; text-decoration: none;
         }
         .pwa-x { background: none; border: none; color: inherit; opacity: .5; cursor: pointer; flex-shrink: 0; }
         /* points down at Safari's own share button */
