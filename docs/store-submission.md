@@ -138,8 +138,8 @@ either submission:
    location pickers) and uses `<input type="file" accept="image/*">` for
    avatars, payment-proof screenshots, and tournament banners — which on iOS
    opens a picker that offers **"Take Photo"** as well as the library.
-   Added `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageInfo`,
-   and `NSCameraUsageInfo` to
+   Added `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageDescription`,
+   and `NSCameraUsageDescription` to
    [`ios/App/App/Info.plist`](../ios/App/App/Info.plist). Without these,
    missing location keys meant the permission prompt silently never
    appeared (`getCurrentPosition` just failed); missing camera/photo-library

@@ -24,9 +24,9 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Sportonica uses your location to show nearby games, venues, and courts on the map.</string>
-	<key>NSCameraUsageInfo</key>
+	<key>NSCameraUsageDescription</key>
 	<string>Sportonica uses your camera to let you take a photo for your profile picture or as proof of payment.</string>
-	<key>NSPhotoLibraryUsageInfo</key>
+	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Sportonica uses your photo library to let you choose a profile picture, venue photo, or payment screenshot to upload.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
@@ -57,7 +57,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
