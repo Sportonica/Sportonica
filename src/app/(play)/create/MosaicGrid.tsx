@@ -191,7 +191,6 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null }:
       <div className="mz-wrap">
         <div className="mz-head">
           <div>
-            <div className="mz-eyebrow">Book a ground</div>
             <h1>Book your <em>venue.</em></h1>
             <p>Every ground, every open slot. Lock a court, split the cost, and if you&apos;re short, open your game to the city.</p>
           </div>
