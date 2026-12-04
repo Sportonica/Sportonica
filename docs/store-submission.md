@@ -22,7 +22,7 @@ and [`android`](https://github.com/Sportonica/Sportonica/tree/android) branches
 | Display name | Sportonica | Sportonica |
 | Version | `1.0` (`MARKETING_VERSION`) | `1.0` (`versionName`) |
 | Build number | `1` (`CURRENT_PROJECT_VERSION`) | `1` (`versionCode`) |
-| Signing team / config | Team ID `35K8C9GK45` ([`project.pbxproj`](../ios/App/App.xcodeproj/project.pbxproj)) | `minSdk 24` / `targetSdk 36` ([`variables.gradle`](../android/variables.gradle)) |
+| Signing team / config | Team ID `MF6T93YS83` ([`project.pbxproj`](../ios/App/App.xcodeproj/project.pbxproj)) | `minSdk 24` / `targetSdk 36` ([`variables.gradle`](../android/variables.gradle)) |
 
 ---
 
@@ -138,8 +138,8 @@ either submission:
    location pickers) and uses `<input type="file" accept="image/*">` for
    avatars, payment-proof screenshots, and tournament banners — which on iOS
    opens a picker that offers **"Take Photo"** as well as the library.
-   Added `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageInfo`,
-   and `NSCameraUsageInfo` to
+   Added `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageDescription`,
+   and `NSCameraUsageDescription` to
    [`ios/App/App/Info.plist`](../ios/App/App/Info.plist). Without these,
    missing location keys meant the permission prompt silently never
    appeared (`getCurrentPosition` just failed); missing camera/photo-library
@@ -148,7 +148,7 @@ either submission:
    outright.
 2. ✅ **Fixed.** `apple-app-site-association` had a placeholder team ID.
    [`public/.well-known/apple-app-site-association`](../public/.well-known/apple-app-site-association)
-   now reads `appID: "35K8C9GK45.com.sportonica.app"` (Team ID confirmed in
+   now reads `appID: "MF6T93YS83.com.sportonica.app"` (Team ID confirmed in
    `project.pbxproj`). Universal Links (and the Google Sign-In
    browser-redirect flow in `GoogleButton.tsx`) can now reopen the app.
 3. ⬜ **Still open — needs a real release keystore.**
@@ -195,7 +195,7 @@ independent of the technical gaps above.
      with Apple" enabled, domain `sportonica.com`, return URL
      `https://<your-supabase-project-ref>.supabase.co/auth/v1/callback`
    - Generate a **Sign in with Apple private key** (Keys → +) — note the
-     Key ID and Team ID (`35K8C9GK45`, already known)
+     Key ID and Team ID (`MF6T93YS83`, already known)
    - In Supabase Dashboard → Authentication → Providers → Apple: enable
      it, paste in the Services ID as Client ID, the Team ID, Key ID, and
      the private key content as the Secret Key
