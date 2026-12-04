@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { clientIp, underRateLimit } from "@/lib/security/abuse";
 import { isValidLocalPhone, normalizePhone, PHONE_ERROR } from "@/lib/validation/identity";
-import { MAX_SCORE, NO_ANSWER, QUIZ, isQuizRound, type HostQuestion, type PlayerQuestion } from "./quiz";
+import { MAX_SCORE, NO_ANSWER, QUIZ, QUIZ_ENABLED, isQuizRound, type HostQuestion, type PlayerQuestion } from "./quiz";
 import { hostDetails, isCorrect, pickQuestions } from "./bank";
 import { todayStartsAt } from "./leaderboard";
 
@@ -42,6 +42,7 @@ const limited = async () => !(await underRateLimit("quiz", await clientIp(), IP_
  * a faster time. Only this player's four questions are sent.
  */
 export async function startQuiz(input: { name: string; phone: string; consent: boolean }): Promise<{ questions: PlayerQuestion[] } | { message: string }> {
+  if (!QUIZ_ENABLED) return { message: "The quiz is closed for now." };
   // playing on your own phone needs an account; a host at the stall plays for anyone (hostStartQuiz)
   if (!(await isSignedIn())) return { message: SIGN_IN };
   const begun = await beginEntry(input, "Tick the box to agree before you start.");

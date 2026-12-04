@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLeaderboard, todayStartsAt, type BoardRow } from "@/lib/quiz/leaderboard";
-import { MAX_SCORE, QUIZ } from "@/lib/quiz/quiz";
+import { redirect } from "next/navigation";
+import { MAX_SCORE, QUIZ, QUIZ_ENABLED } from "@/lib/quiz/quiz";
 import AutoRefresh from "./AutoRefresh";
 import "../quiz.css";
 
@@ -31,6 +32,7 @@ function Board({ title, rows }: { title: string; rows: BoardRow[] }) {
 }
 
 export default async function LeaderboardPage() {
+  if (!QUIZ_ENABLED) redirect("/");
   const since = todayStartsAt();
   let quiz: Awaited<ReturnType<typeof getLeaderboard>> | null = null;
   try {
