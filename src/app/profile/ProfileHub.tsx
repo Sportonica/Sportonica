@@ -25,6 +25,8 @@ export default function ProfileHub({
   trust: { label: string; color: string };
 }) {
   const name = profile.full_name ?? profile.name ?? profile.username;
+  // No username yet: no public page to link to, so point at Edit profile.
+  const publicHref = profile.username ? `/p/${profile.username}` : "/profile/edit";
   const [activeSport, setActiveSport] = useState<string | null>(sports[0]?.sport ?? null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
@@ -57,7 +59,7 @@ export default function ProfileHub({
             : <span className="pfa-av">{name.charAt(0).toUpperCase()}</span>}
           <div className="pfa-txt">
             <h1>{name}</h1>
-            <p>@{profile.username}{profile.city ? ` · ${profile.city}` : ""}</p>
+            <p>{profile.username ? `@${profile.username}` : "Pick a username"}{profile.city ? ` · ${profile.city}` : ""}</p>
             {sports.length > 0 && (
               <div className="pfa-sports">
                 {sports.slice(0, 3).map((sp, i) => <span key={sp.sport} className={i === 0 ? "on" : ""}>{sp.sport}</span>)}
@@ -73,7 +75,7 @@ export default function ProfileHub({
       </div>
       <div className="app-only pfa-list">
         <Row href="/my-games" icon={<ClipboardList size={16} />} label="My games" />
-        <Row href={`/p/${profile.username}`} icon={<ExternalLink size={16} />} label="View public profile" />
+        <Row href={publicHref} icon={<ExternalLink size={16} />} label="View public profile" />
         <Row href="/profile/payments" icon={<Wallet size={16} />} label="Bookings and payments" />
         <Row href="/organize" icon={<Trophy size={16} />} label="Organizer dashboard" />
         <Link href="/profile/verify-phone" className="pf-hub-row">
@@ -97,7 +99,7 @@ export default function ProfileHub({
         )}
         <div>
           <h1 className="pf-hub-name">{name}</h1>
-          <p className="pf-hub-tag" style={{ color: trust.color }}>@{profile.username} · {trust.label}</p>
+          <p className="pf-hub-tag" style={{ color: trust.color }}>{profile.username ? `@${profile.username} · ` : ""}{trust.label}</p>
         </div>
       </div>
 
@@ -107,7 +109,7 @@ export default function ProfileHub({
         <div><b>{sports.length}</b><span>Sports</span></div>
       </div>
 
-      <Link href={`/p/${profile.username}`} className="pf-btn ghost web-only" style={{ marginTop: 18 }}>
+      <Link href={publicHref} className="pf-btn ghost web-only" style={{ marginTop: 18 }}>
         <ExternalLink size={14} /> View Public Profile
       </Link>
 
@@ -145,7 +147,7 @@ export default function ProfileHub({
         <div className="pf-sec-head">
           <span className="pf-sec-num">02</span>
           <h2 className="pf-sec-t">Reputation</h2>
-          <Link href={`/p/${profile.username}`} className="pf-sec-count" style={{ textDecoration: "none" }}>View full profile</Link>
+          <Link href={publicHref} className="pf-sec-count" style={{ textDecoration: "none" }}>View full profile</Link>
         </div>
         <div className="pf-hub-stat-row">
           <div><b style={{ color: trust.color }}>{profile.trust_score ?? 50}</b><span>Trust score</span></div>
@@ -183,7 +185,7 @@ export default function ProfileHub({
           <div className="pf-hub-promo-t"><Users size={15} /> Invite your friends</div>
           <p>Bring your team along. The more people on Sportonica, the easier it is to fill a game.</p>
         </div>
-        <ShareButton url={`/p/${profile.username}`} name={name} />
+        {profile.username && <ShareButton url={`/p/${profile.username}`} name={name} />}
       </div>
 
       {/* ── Account & Settings ── */}
