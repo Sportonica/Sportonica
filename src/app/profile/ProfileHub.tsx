@@ -11,7 +11,6 @@ import { createClient } from "@/lib/supabase/client";
 import { forgetPushToken } from "@/lib/push/client";
 import ShareButton from "@/app/p/[username]/ShareButton";
 import BackButton from "@/components/nav/BackButton";
-import AppLookSwitch from "@/components/AppLookSwitch";
 import { sportColor, normalizeSport } from "@/lib/sports";
 import type { PlayerProfile, PlayerStats, SportCount, Badge, ActivitySummary } from "@/lib/profile/queries";
 
@@ -84,7 +83,6 @@ export default function ProfileHub({
             ? <span className="pfa-ok">Verified</span>
             : <span className="pfa-warn">Not verified</span>}
         </Link>
-        <AppLookSwitch />
       </div>
 
       {/* ── Profile header ── */}

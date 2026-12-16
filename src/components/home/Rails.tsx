@@ -466,61 +466,6 @@ function GamesList({ games }: { games: RailEvent[] }) {
 /** Native app only: the one card under the green top of home. It shows
     what matters right now, in this order: a live match, else the next
     open game with spots, else a nudge to book a ground. */
-export function AppNowCard({ live, game }: { live?: RailMatch; game?: RailEvent }) {
-  if (live) {
-    const intel = live.intel;
-    const a = intel ? intel.a || "0" : live.scoreA ?? 0;
-    const b = intel ? intel.b || "0" : live.scoreB ?? 0;
-    const line = intel
-      ? [intel.period, intel.brief].filter(Boolean).join(" · ")
-      : [live.sport, live.roundLabel].filter(Boolean).join(" · ");
-    return (
-      <Link
-        href={intel ? `/tournaments/${live.tournamentId}/live/${intel.contestId}` : `/tournaments/${live.tournamentId}`}
-        className="app-only app-now"
-        aria-label={`Live: ${live.teamA.name} ${a}, ${live.teamB.name} ${b}. ${live.tournamentName}`}
-      >
-        <span className="app-now-k"><i className="app-now-dot" />Live · {live.tournamentName}</span>
-        <span className="app-now-score">
-          <span className="app-now-teams"><b>{live.teamA.name}</b><b>{live.teamB.name}</b></span>
-          <span className="app-now-num">{a}<em>–</em>{b}</span>
-        </span>
-        {line && <span className="app-now-line">{line}</span>}
-      </Link>
-    );
-  }
-  if (game) {
-    const d = new Date(game.event_date);
-    const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: KTM });
-    const day = d.toLocaleDateString("en-US", { weekday: "short", timeZone: KTM }).toUpperCase();
-    const date = d.toLocaleDateString("en-US", { day: "numeric", timeZone: KTM });
-    return (
-      <Link href={gameHref(game)} className="app-only app-now">
-        <span className="app-now-row">
-          <span className="app-now-date"><small>{day}</small><b>{date}</b></span>
-          <span className="app-now-txt">
-            <span className="app-now-k">Open game near you</span>
-            <b>{time} · {game.title}</b>
-            <small>{[game.venue, `${game.slots_remaining} ${game.slots_remaining === 1 ? "spot" : "spots"} left`].filter(Boolean).join(" · ")}</small>
-          </span>
-          <span className="app-now-go">Join</span>
-        </span>
-      </Link>
-    );
-  }
-  return (
-    <Link href="/create" className="app-only app-now">
-      <span className="app-now-row">
-        <span className="app-now-txt">
-          <span className="app-now-k">Nothing on yet</span>
-          <b>Book a ground and start a game</b>
-          <small>Open your booking and others can fill the spots.</small>
-        </span>
-        <span className="app-now-go">Book</span>
-      </span>
-    </Link>
-  );
-}
 
 export function MatchesRail({ matches }: { matches: RailMatch[] }) {
   if (matches.length === 0) return null;

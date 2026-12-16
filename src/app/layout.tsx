@@ -61,9 +61,9 @@ export const viewport: Viewport = {
 // so window.Capacitor is there already inside the app.
 const LOOK_SCRIPT = `(function(){try{var d=document.documentElement,C=window.Capacitor,n=!!(C&&C.isNativePlatform&&C.isNativePlatform());${
   process.env.NODE_ENV === 'development'
-    ? "var q=new URLSearchParams(location.search),p=q.get('app'),l=q.get('look');if(p==='1')sessionStorage.setItem('dev-app-look','1');if(p==='0')sessionStorage.removeItem('dev-app-look');if(sessionStorage.getItem('dev-app-look')==='1')n=true;if(l==='arc'||l==='canopy')localStorage.setItem('app-look',l);"
+    ? "var q=new URLSearchParams(location.search),p=q.get('app');if(p==='1')sessionStorage.setItem('dev-app-look','1');if(p==='0')sessionStorage.removeItem('dev-app-look');if(sessionStorage.getItem('dev-app-look')==='1')n=true;"
     : ''
-}if(n)d.classList.add('capacitor-native');if(localStorage.getItem('app-look')==='arc')d.classList.add('look-arc')}catch(e){}})()`
+}if(n){d.classList.add('capacitor-native');d.classList.add('look-arc')}}catch(e){}})()`
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined

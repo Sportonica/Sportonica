@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
 import { MapPin, ArrowRight, ChevronDown, Search } from "lucide-react";
-import { EventsRail, VenuesRail, GamesRail, MatchesRail, LiveMatchToast, AppNowCard, ArcLiveScores } from "@/components/home/Rails";
+import { EventsRail, VenuesRail, GamesRail, MatchesRail, LiveMatchToast, ArcLiveScores } from "@/components/home/Rails";
 import "@/components/home/rails.css";
 import type { getHomeRails } from "@/lib/play/homeRails";
 import { useCity, inCity, greeting } from "@/lib/city";
@@ -303,11 +303,6 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
     .sort((a, b) => (b.startsAt ?? "").localeCompare(a.startsAt ?? ""))
     .filter((m, i, all) => all.findIndex((x) => x.sport === m.sport) === i);
 
-  // App only: the next open game with spots, for the card under the green top.
-  // (The server only sends upcoming games.)
-  const nextGame = (rails?.games ?? [])
-    .filter((g) => g.slots_remaining > 0)
-    .sort((a, b) => a.event_date.localeCompare(b.event_date))[0];
   const [homeSearch, setHomeSearch] = useState("");
   // The headline follows the moment. Set after mount so the server and the
   // phone never disagree about the time of day.
@@ -380,7 +375,6 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
                   placeholder="Search grounds" aria-label="Search grounds" enterKeyHint="search" />
               </form>
             </div>
-            <AppNowCard live={liveMatches[0]} game={nextGame} />
             <ArcSentence />
             <div className="p-hero-top">
               <div className="p-hero-lead">
