@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
 import { listConversations } from "@/lib/dm/queries";
 import ChatTabs from "@/components/ChatTabs";
+import { browseSquads, myMemberships } from "@/lib/squads/queries";
+import AppChats from "./AppChats";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +22,21 @@ function timeAgo(iso: string): string {
 }
 
 export default async function MessagesPage() {
-  const conversations = await listConversations();
+  const [conversations, squads, mine] = await Promise.all([listConversations(), browseSquads(), myMemberships()]);
+  const mySquads = squads.filter((s) => mine.has(s.id)).map((s) => ({ id: s.id, name: s.name, sport: s.sport }));
 
   return (
     <div className="play">
     <div className="play-wrap">
+      {/* The app gets its own Chats screen; the website keeps the list below. */}
+      <AppChats
+        squads={mySquads}
+        chats={conversations.map((c) => ({
+          id: c.id, name: c.other.full_name ?? c.other.username ?? "Player", username: c.other.username,
+          avatarUrl: c.other.avatar_url, at: c.last_message_at, unread: c.unread,
+        }))}
+      />
+      <div className="web-only">
       <ChatTabs />
 
       {conversations.length === 0 ? (
@@ -63,6 +75,7 @@ export default async function MessagesPage() {
           );
         })
       )}
+      </div>
     </div>
     </div>
   );

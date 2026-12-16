@@ -47,7 +47,12 @@ export default function NearbyPopup() {
 
   // Open when anything dispatches the "open-nearby" event (e.g. the hero "Book now").
   useEffect(() => {
-    const handler = () => setOpen(true);
+    // detail.tab ("games") opens straight on that tab (Join's map button).
+    const handler = (e: Event) => {
+      const tab = (e as CustomEvent<{ tab?: "venues" | "games" }>).detail?.tab;
+      if (tab) setTab(tab);
+      setOpen(true);
+    };
     window.addEventListener("open-nearby", handler);
     return () => window.removeEventListener("open-nearby", handler);
   }, []);

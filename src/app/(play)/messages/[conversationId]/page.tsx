@@ -30,7 +30,7 @@ export default async function ConversationPage({
   ]);
 
   return (
-    <div style={{ maxWidth: 640, margin: "0 auto", padding: "24px 16px 40px" }}>
+    <div className="dm-page" style={{ maxWidth: 640, margin: "0 auto", padding: "24px 16px 40px" }}>
       <DMThread
         conversationId={conversationId}
         meId={info.meId}

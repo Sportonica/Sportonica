@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { createClient } from "@/lib/supabase/client";
-import { MapPin, ArrowRight, ChevronDown } from "lucide-react";
-import { EventsRail, VenuesRail, GamesRail, MatchesRail, LiveMatchToast } from "@/components/home/Rails";
+import { MapPin, ArrowRight, ChevronDown, Search } from "lucide-react";
+import { EventsRail, VenuesRail, GamesRail, MatchesRail, LiveMatchToast, AppNowCard, ArcLiveScores } from "@/components/home/Rails";
 import "@/components/home/rails.css";
 import type { getHomeRails } from "@/lib/play/homeRails";
-import { useCity, inCity } from "@/lib/city";
+import { useCity, inCity, greeting } from "@/lib/city";
+import { useProfile } from "@/lib/hooks/useProfile";
+import ArcSentence from "@/components/home/ArcSentence";
 import { useLiveRefresh } from "@/lib/hooks/useLiveRefresh";
 import QuizBanner from "@/components/QuizBanner";
 import { QUIZ_ENABLED } from "@/lib/quiz/quiz";
@@ -301,6 +303,28 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
     .sort((a, b) => (b.startsAt ?? "").localeCompare(a.startsAt ?? ""))
     .filter((m, i, all) => all.findIndex((x) => x.sport === m.sport) === i);
 
+  // App only: the next open game with spots, for the card under the green top.
+  // (The server only sends upcoming games.)
+  const nextGame = (rails?.games ?? [])
+    .filter((g) => g.slots_remaining > 0)
+    .sort((a, b) => a.event_date.localeCompare(b.event_date))[0];
+  const [homeSearch, setHomeSearch] = useState("");
+  // The headline follows the moment. Set after mount so the server and the
+  // phone never disagree about the time of day.
+  const [canopyLine, setCanopyLine] = useState("Where are you playing today?");
+  // Arc look: "Good evening, Ayush" above the headline.
+  const { profile: me } = useProfile();
+  const firstName = me?.full_name?.trim().split(" ")[0] ?? null;
+  const [hello, setHello] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "Asia/Kathmandu" }));
+      setCanopyLine(liveMatches.length > 0 ? "Matches are live right now" : h >= 17 ? "Who's playing tonight?" : "Where are you playing today?");
+      setHello(greeting());
+    }, 0);
+    return () => clearTimeout(id);
+  }, [liveMatches.length]);
+
   // Which FAQ item is expanded. 0 = first question open by default, so
   // the section doesn't read as an empty wall of collapsed bars.
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -333,6 +357,31 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
         ══════════════════════════════════ */}
         <div className="p-hero" ref={heroRef}>
           <div className="p-hero-content">
+            {/* App only: the green top (headline + search) and the one card
+                that bridges it into the page: live match, next open game or Book. */}
+            <div className="app-only app-canopy">
+              {hello && <p className="arc-only arc-greet">{hello}{firstName ? `, ${firstName}` : ""}</p>}
+              {/* The last word is the Arc look's soft italic; Canopy shows it plain. */}
+              <h1 className="app-canopy-h">
+                {canopyLine.slice(0, canopyLine.lastIndexOf(" ") + 1)}
+                <em>{canopyLine.slice(canopyLine.lastIndexOf(" ") + 1)}</em>
+              </h1>
+              <form
+                className="app-search-box app-canopy-search"
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const t = homeSearch.trim();
+                  router.push(t ? `/create?q=${encodeURIComponent(t)}` : "/create");
+                }}
+              >
+                <Search size={17} />
+                <input value={homeSearch} onChange={(e) => setHomeSearch(e.target.value)}
+                  placeholder="Search grounds" aria-label="Search grounds" enterKeyHint="search" />
+              </form>
+            </div>
+            <AppNowCard live={liveMatches[0]} game={nextGame} />
+            <ArcSentence />
             <div className="p-hero-top">
               <div className="p-hero-lead">
                 <h1 className="p-hero-h1">
@@ -371,6 +420,7 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
                     <h2 className="p-sportbar-title">Pick your sport</h2>
                   </div>
                   <span className="p-sportbar-hint"><ArrowRight size={13} /> Swipe</span>
+                  <Link href="/create" className="app-only p-sportbar-all">All grounds</Link>
                 </div>
 
                 <div className="p-sportrail">
@@ -404,7 +454,10 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
         {/* the sports quiz: shown only while QUIZ_ENABLED (src/lib/quiz/quiz.ts) */}
         {QUIZ_ENABLED && <QuizBanner />}
 
-        {rails && rails.matches.length > 0 && <MatchesRail matches={rails.matches} />}
+        {/* Website only: the app shows the live match as the card at the top. */}
+        {rails && rails.matches.length > 0 && <div className="web-only"><MatchesRail matches={rails.matches} /></div>}
+        {/* Arc look in the app: live scores as scoreboard cards. */}
+        {rails && <ArcLiveScores matches={rails.matches} />}
 
         {/* ══════════════════════════════════
             RAILS — the actionable stuff, up top

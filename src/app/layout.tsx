@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import './globals.css'
+import './arc.css'
 import NavWrapper from '@/components/NavWrapper'
 import DeferredChrome from '@/components/DeferredChrome'
 import NavProgress from '@/components/NavProgress'
@@ -51,10 +53,24 @@ export const viewport: Viewport = {
 // server.ts). Confirmed via x-vercel-id header before/after which one
 // actually takes effect for this project.
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Puts the app look's classes on <html> while the page is still parsing, so
+// a full load paints in the app look straight away instead of drawing the
+// website first and switching once React runs (the blink). CapacitorBridge
+// still applies the same classes after hydration; this only moves them
+// before the first paint. Capacitor's bridge is injected at document start,
+// so window.Capacitor is there already inside the app.
+const LOOK_SCRIPT = `(function(){try{var d=document.documentElement,C=window.Capacitor,n=!!(C&&C.isNativePlatform&&C.isNativePlatform());${
+  process.env.NODE_ENV === 'development'
+    ? "var q=new URLSearchParams(location.search),p=q.get('app'),l=q.get('look');if(p==='1')sessionStorage.setItem('dev-app-look','1');if(p==='0')sessionStorage.removeItem('dev-app-look');if(sessionStorage.getItem('dev-app-look')==='1')n=true;if(l==='arc'||l==='canopy')localStorage.setItem('app-look',l);"
+    : ''
+}if(n)d.classList.add('capacitor-native');if(localStorage.getItem('app-look')==='arc')d.classList.add('look-arc')}catch(e){}})()`
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
     <html lang="en" data-theme="paper" suppressHydrationWarning>
       <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         {/* Inter is self-hosted (globals.css): fetch it alongside the CSS, not after it */}
         <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>

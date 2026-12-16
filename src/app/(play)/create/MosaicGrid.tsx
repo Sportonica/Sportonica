@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, ImageIcon, Check, MapPin, Navigation, CalendarPlus, Tag, Loader2 } from "lucide-react";
+import { ArrowUpRight, ImageIcon, Check, MapPin, Navigation, CalendarPlus, Tag, Loader2, Map as MapIcon } from "lucide-react";
 
 // Eight accent pairs, cycled so a wall of grounds never looks flat.
 const HUES = [
@@ -17,6 +17,8 @@ const HUES = [
 ];
 import BookFilters, { NO_BOOK_FILTERS, bookActiveCount, timeLabel, type BookQuery } from "./BookFilters";
 import DateStrip from "@/components/shared/DateStrip";
+import LocationPicker from "@/components/shared/LocationPicker";
+import NotificationBell from "@/components/NotificationBell";
 import { useCity, inCity, kmFrom } from "@/lib/city";
 import { normalizeSport, SPORT_NAMES } from "@/lib/sports";
 import { useTheme } from "@/lib/hooks/useTheme";
@@ -25,12 +27,16 @@ import type { Venue, Court } from "@/lib/admin/types";
 
 type VenueWithCourts = Venue & { courts: Court[] };
 
-export default function MosaicGrid({ venues, offers = {}, initialSport = null }: { venues: VenueWithCourts[]; offers?: Record<string, { label: string; amount: number }>; initialSport?: string | null }) {
+export default function MosaicGrid({ venues, offers = {}, initialSport = null, initialText = "", initialDate }: { venues: VenueWithCourts[]; offers?: Record<string, { label: string; amount: number }>; initialSport?: string | null; initialText?: string; initialDate?: string }) {
   const router = useRouter();
   const [theme] = useTheme();
   const { city, area } = useCity();
-  const [q, setQ] = useState<BookQuery>(() => ({ ...NO_BOOK_FILTERS, sport: initialSport }));
-  const [pickDate, setPickDate] = useState(() => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" }));
+  const [q, setQ] = useState<BookQuery>(() => ({ ...NO_BOOK_FILTERS, sport: initialSport, text: initialText }));
+  // ?date= (from the Arc home sentence) picks the day; never a past one.
+  const [pickDate, setPickDate] = useState(() => {
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" });
+    return initialDate && initialDate >= today ? initialDate : today;
+  });
   const [myCoords, setMyCoords] = useState<[number, number] | null>(null);
   // Cards show how far each ground is. Only read GPS when the user has
   // already allowed it — never pop a permission prompt just for browsing.
@@ -191,12 +197,31 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null }:
       <div className="mz-wrap">
         <div className="mz-head">
           <div>
-            <h1>Book your <em>venue.</em></h1>
+            <h1><span className="web-only">Book your <em>venue.</em></span><span className="app-only">Book a ground</span></h1>
+            {/* App only: the area picker sits under the title, as in the app design. */}
+            <div className="app-only mz-app-loc"><LocationPicker /></div>
             <p>Every ground, every open slot. Lock a court, split the cost, and if you&apos;re short, open your game to the city.</p>
+          </div>
+          {/* App only: the page has no top header there, so the bell and a
+              map button (grounds near you) sit beside the title. */}
+          <div className="app-only app-head-act">
+            <NotificationBell inline />
+            <button className="app-head-btn" aria-label="Grounds near you on the map"
+              onClick={() => window.dispatchEvent(new Event("open-nearby"))}>
+              <MapIcon size={19} />
+            </button>
           </div>
         </div>
 
         <DateStrip value={pickDate} onPick={setPickDate} />
+
+        {/* App only: sports as one row of chips under the days. */}
+        <div className="app-only app-chips" role="group" aria-label="Sport">
+          <button className={!q.sport ? "on" : ""} onClick={() => setSport(null)}>All</button>
+          {SPORT_NAMES.map((sp) => (
+            <button key={sp} className={q.sport === sp ? "on" : ""} onClick={() => setSport(sp)}>{sp}</button>
+          ))}
+        </div>
 
         {/* Sport, area, ground type, price, distance — the Play bar's shape,
             asking about a ground instead of a game. */}
