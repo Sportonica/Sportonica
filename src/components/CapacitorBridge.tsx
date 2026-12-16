@@ -9,7 +9,6 @@ import { SplashScreen } from "@capacitor/splash-screen";
 import { consumeHardwareBack } from "@/lib/capacitor/hardwareBack";
 import { recordAppOpen } from "@/lib/capacitor/appOpenActions";
 import { createClient } from "@/lib/supabase/client";
-import { applyAppLook, setAppLook } from "@/lib/appLook";
 
 // The app is cream/"paper" only (see src/lib/hooks/useTheme.ts), so the
 // system bars always want dark icons. Uses Capacitor's built-in
@@ -38,20 +37,15 @@ export default function CapacitorBridge() {
       if (p === "1") sessionStorage.setItem("dev-app-look", "1");
       if (p === "0") sessionStorage.removeItem("dev-app-look");
       if (sessionStorage.getItem("dev-app-look") === "1") {
-        document.documentElement.classList.add("capacitor-native");
+        document.documentElement.classList.add("capacitor-native", "look-arc");
       }
-      // ?look=arc or ?look=canopy picks the app look, as the Profile switch does.
-      const look = new URLSearchParams(window.location.search).get("look");
-      if (look === "arc" || look === "canopy") setAppLook(look);
     }
-    // The app look (Canopy or Arc) picked on this device.
-    applyAppLook();
     if (!Capacitor.isNativePlatform()) return;
 
     // Scopes the "kill every webpage tell" rules in globals.css (tap
     // highlight, long-press callout, overscroll bounce) to the native
     // app only — the website keeps normal browser behavior.
-    document.documentElement.classList.add("capacitor-native");
+    document.documentElement.classList.add("capacitor-native", "look-arc");
 
     // Same reasoning, same native-only scope: a real app's layout doesn't
     // pinch-zoom or pan like a webpage. layout.tsx's viewport export sets

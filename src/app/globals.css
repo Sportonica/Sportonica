@@ -721,7 +721,6 @@ html.capacitor-native .mz-app-loc .lp-trigger svg:first-child { color: var(--cn-
 html.capacitor-native .mz-app-loc { font-size: 14px !important; font-weight: 600 !important; }
 
 /* The bridge card. */
-html.capacitor-native .app-now,
 html.capacitor-native .mz-wrap > .ds,
 html.capacitor-native .disc-section > .ds,
 html.capacitor-native .tourn-filters,
@@ -793,26 +792,7 @@ html.capacitor-native .p-hero-content { padding: 0 20px !important; }
 html.capacitor-native .app-canopy { display: block !important; padding: 10px 0 calc(var(--cn-tail) + 4px); }
 .app-canopy-h { margin: 0; max-width: 14ch; }
 .app-canopy-search { margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; color: var(--cn-mute); }
-html.capacitor-native .app-now { display: block !important; margin: calc(var(--cn-overlap) * -1) 0 0; padding: 14px 16px; color: var(--cn-ink); text-decoration: none; }
-.app-now-k { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--cn-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-dot { width: 7px; height: 7px; border-radius: 4px; background: #1FA463; flex-shrink: 0; animation: cn-beat 1.6s ease-in-out infinite; }
 @keyframes cn-beat { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .app-now-dot { animation: none; } }
-.app-now-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.app-now-teams { display: flex; flex-direction: column; min-width: 0; font-size: 16px; line-height: 1.35; }
-.app-now-teams b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-num { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.app-now-num em { font-style: normal; color: #B4B9C0; margin: 0 4px; }
-.app-now-line { display: block; margin-top: 6px; font-size: 12.5px; color: var(--cn-mute); }
-.app-now-row { display: flex; align-items: center; gap: 12px; }
-.app-now-date { width: 56px; height: 60px; flex-shrink: 0; border-radius: 16px; background: var(--cn-tint); color: var(--cn-green); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.app-now-date small { font-size: 11px; font-weight: 700; }
-.app-now-date b { font-size: 22px; font-weight: 800; line-height: 1.05; }
-.app-now-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.app-now-txt b { font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-txt small { font-size: 12.5px; color: var(--cn-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-go { flex-shrink: 0; height: 38px; padding: 0 16px; border-radius: 13px; background: var(--cn-green); color: #fff; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; }
-html.capacitor-native .app-now:active { transform: scale(.985); transition: transform .12s; }
 html.capacitor-native .p-sportbar { padding-top: 24px !important; }
 
 /* ── Book ── */
@@ -896,26 +876,7 @@ html.capacitor-native .p-hero-content { padding: 0 20px !important; }
 html.capacitor-native .app-canopy { display: block !important; padding: 10px 0 calc(var(--cn-tail) + 4px); }
 .app-canopy-h { margin: 0; max-width: 14ch; }
 .app-canopy-search { margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; color: var(--cn-mute); }
-html.capacitor-native .app-now { display: block !important; margin: calc(var(--cn-overlap) * -1) 0 0; padding: 14px 16px; color: var(--cn-ink); text-decoration: none; }
-.app-now-k { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--cn-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-dot { width: 7px; height: 7px; border-radius: 4px; background: #1FA463; flex-shrink: 0; animation: cn-beat 1.6s ease-in-out infinite; }
 @keyframes cn-beat { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .app-now-dot { animation: none; } }
-.app-now-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.app-now-teams { display: flex; flex-direction: column; min-width: 0; font-size: 16px; line-height: 1.35; }
-.app-now-teams b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-num { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.app-now-num em { font-style: normal; color: #B4B9C0; margin: 0 4px; }
-.app-now-line { display: block; margin-top: 6px; font-size: 12.5px; color: var(--cn-mute); }
-.app-now-row { display: flex; align-items: center; gap: 12px; }
-.app-now-date { width: 56px; height: 60px; flex-shrink: 0; border-radius: 16px; background: var(--cn-tint); color: var(--cn-green); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.app-now-date small { font-size: 11px; font-weight: 700; }
-.app-now-date b { font-size: 22px; font-weight: 800; line-height: 1.05; }
-.app-now-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.app-now-txt b { font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-txt small { font-size: 12.5px; color: var(--cn-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.app-now-go { flex-shrink: 0; height: 38px; padding: 0 16px; border-radius: 13px; background: var(--cn-green); color: #fff; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; }
-html.capacitor-native .app-now:active { transform: scale(.985); transition: transform .12s; }
 html.capacitor-native .p-sportbar { padding-top: 24px !important; }
 
 /* ── Book ── */
