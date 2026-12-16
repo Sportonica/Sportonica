@@ -55,7 +55,7 @@
 .si-sub { color: var(--si-text-2); font-size: 14px; margin: 0 0 18px; }
 .si-h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 10px; }
 .si-muted { color: var(--si-text-3); }
-.si-grid { display: grid; gap: 14px; }
+.si-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
 .si-card { background: var(--si-surface); border: 1px solid var(--si-line); border-radius: 16px; padding: 16px; min-width: 0; }
 

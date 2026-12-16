@@ -134,6 +134,28 @@ export default function BookFilters({
 
   return (
     <div className="bf" ref={boxRef}>
+      {/* App only: a search box and a filter button in place of the bar
+          below (globals.css hides the bar in the app). */}
+      <div className="app-only app-search">
+        <label className="app-search-box">
+          <Search size={17} />
+          <input
+            value={value.text}
+            onChange={(e) => onChange({ ...value, text: e.target.value })}
+            placeholder="Search grounds"
+            aria-label="Search grounds"
+          />
+        </label>
+        <button
+          className={`app-search-filter${n ? " lit" : ""}`}
+          onClick={() => { setOpen((v) => !v); setSportOpen(false); }}
+          aria-label={n ? `Filters, ${n} on` : "Filters"}
+        >
+          <SlidersHorizontal size={19} />
+          {n > 0 && <span className="app-search-n">{n}</span>}
+        </button>
+      </div>
+
       {/* Sport · Area · Filters · Find — same shape as the Play bar. */}
       <div className="bf-search">
         <div className="bf-seg sport">
@@ -207,6 +229,14 @@ export default function BookFilters({
 
       {open && (
         <div className="bf-panel">
+          <div className="app-only bf-g">
+            <p className="bf-gt"><Clock size={13} />Time</p>
+            <div className="bf-step-box">
+              <button onClick={() => bumpTime(-1)} disabled={value.time == null} aria-label="Earlier time"><Minus size={14} /></button>
+              <span className={`bf-step-v ${value.time == null ? "ph" : ""}`}>{value.time == null ? "Any time" : timeLabel(value.time)}</span>
+              <button onClick={() => bumpTime(1)} disabled={value.time != null && value.time >= TIME_MAX} aria-label="Later time"><Plus size={14} /></button>
+            </div>
+          </div>
           <div className="bf-searchrow">
             <Search size={14} />
             <input

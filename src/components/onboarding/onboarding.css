@@ -418,3 +418,11 @@
   }
   .ob-pin { opacity: 1; }
 }
+
+/* Native app only: the intro's main button matches the app's flat green
+   Canopy action (no gradient, no glow). */
+html.capacitor-native .ob-cta {
+  background: var(--cn-green, #006241) !important;
+  box-shadow: none !important; filter: none !important;
+}
+html.capacitor-native .ob-cta:active { background: var(--cn-deep, #004A31) !important; }

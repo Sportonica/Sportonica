@@ -87,7 +87,7 @@ export default function SquadChat({
 
   if (!isMember) {
     return (
-      <div style={{ textAlign: "center", padding: "40px 20px", border: "1px solid var(--line)", borderRadius: 16, color: "var(--dim)" }}>
+      <div className="sq-box" style={{ textAlign: "center", padding: "40px 20px", border: "1px solid var(--line)", borderRadius: 16, color: "var(--dim)" }}>
         <Lock size={22} style={{ opacity: 0.5, marginBottom: 10 }} />
         <div style={{ fontSize: 14 }}>Join the squad to see and join the chat.</div>
       </div>
@@ -95,7 +95,7 @@ export default function SquadChat({
   }
 
   return (
-    <div style={{ border: "1px solid var(--line)", borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column", height: 460 }}>
+    <div className="sq-box sq-chat" style={{ border: "1px solid var(--line)", borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column", height: 460 }}>
       <div style={{ flex: 1, overflowY: "auto", padding: "16px 16px 8px", display: "flex", flexDirection: "column", gap: 12 }}>
         {messages.length === 0 ? (
           <div style={{ margin: "auto", color: "var(--faint)", fontSize: 13.5 }}>No messages yet. Say hi 👋</div>
@@ -142,15 +142,16 @@ export default function SquadChat({
         @media (hover: none) { .msg-actions { opacity: 0.45; } }
       `}</style>
 
-      <div style={{ display: "flex", gap: 8, padding: 12, borderTop: "1px solid var(--line)" }}>
+      <div className="sq-compose" style={{ display: "flex", gap: 8, padding: 12, borderTop: "1px solid var(--line)" }}>
         <input
+          className="sq-in"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && send()}
           placeholder="Message your squad…"
           style={{ flex: 1, background: "transparent", border: "1px solid rgba(128,128,128,0.28)", borderRadius: 10, padding: "13px 14px", color: "inherit", fontFamily: "inherit", fontSize: 14, outline: "none" }}
         />
-        <button onClick={send} style={{ background: "#006241", color: "#ffffff", border: "none", borderRadius: 10, width: 46, minHeight: 44, flexShrink: 0, cursor: "pointer", display: "grid", placeItems: "center" }}>
+        <button className="sq-send" aria-label="Send" onClick={send} style={{ background: "#006241", color: "#ffffff", border: "none", borderRadius: 10, width: 46, minHeight: 44, flexShrink: 0, cursor: "pointer", display: "grid", placeItems: "center" }}>
           <Send size={16} />
         </button>
       </div>

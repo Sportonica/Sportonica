@@ -2,7 +2,7 @@ export const metadata = { title: "Offline · Sportonica" };
 
 export default function OfflinePage() {
   return (
-    <div style={{
+    <div className="off-page" style={{
       minHeight: "100vh", display: "grid", placeItems: "center",
       background: "var(--bg)", color: "var(--paper)", padding: 24,
       fontFamily: "'Inter', system-ui, sans-serif", textAlign: "center",
@@ -17,7 +17,7 @@ export default function OfflinePage() {
           style={{ borderRadius: 16, margin: "0 auto 22px", display: "block" }}
         />
 
-        <h1 style={{
+        <h1 className="off-h1" style={{
           fontFamily: "'Inter', sans-serif",
           fontSize: 30, fontWeight: 800, letterSpacing: "-1px", margin: "0 0 10px",
         }}>
@@ -30,7 +30,7 @@ export default function OfflinePage() {
 
         {/* a full page load on purpose: it retries the network, where a client-side link would stay offline */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/discover" style={{
+        <a href="/discover" className="off-btn" style={{
           display: "inline-block", background: "#006241", color: "#ffffff",
           padding: "13px 26px", borderRadius: 12, fontWeight: 700,
           fontSize: 14.5, textDecoration: "none",

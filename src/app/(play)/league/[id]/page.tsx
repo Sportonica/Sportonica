@@ -37,17 +37,17 @@ export default async function SquadPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="play">
-      <div className="play-wrap" style={{ maxWidth: 720 }}>
+      <div className="play-wrap sq-page" style={{ maxWidth: 720 }}>
         <Link href="/league" className="play-btn ghost" style={{ marginBottom: 22 }}>
           <ArrowLeft size={15} /> All squads
         </Link>
 
         <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 8 }}>
-          <div style={{ width: 60, height: 60, borderRadius: 16, background: `${color}22`, border: `1px solid ${color}55`, display: "grid", placeItems: "center", color }}>
+          <div className="sq-icon" style={{ width: 60, height: 60, borderRadius: 16, background: `${color}22`, border: `1px solid ${color}55`, display: "grid", placeItems: "center", color }}>
             <Users size={26} />
           </div>
           <div>
-            <h1 style={{ margin: 0, fontFamily: "'Inter',sans-serif", fontSize: "clamp(26px, 6vw, 30px)", fontWeight: 800, letterSpacing: "-1px" }}>{squad.name}</h1>
+            <h1 className="sq-h1" style={{ margin: 0, fontFamily: "'Inter',sans-serif", fontSize: "clamp(26px, 6vw, 30px)", fontWeight: 800, letterSpacing: "-1px" }}>{squad.name}</h1>
             <span className="venue-tag">{squad.sport}</span>
           </div>
         </div>
@@ -80,7 +80,7 @@ export default async function SquadPage({ params }: { params: Promise<{ id: stri
           />
         )}
 
-        <h2 style={{ fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 800, margin: "34px 0 14px" }}>
+        <h2 className="sq-h2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 800, margin: "34px 0 14px" }}>
           Squad chat
         </h2>
         <SquadChat

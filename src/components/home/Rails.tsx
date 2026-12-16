@@ -23,9 +23,12 @@ function when(iso: string) {
 
 /** Shared shell: title, "see all" link, arrows, horizontal scroller. */
 function Rail({
-  title, sub, href, hrefLabel, children,
+  title, sub, href, hrefLabel, children, appTitle, appHrefLabel, appList,
 }: {
   title: string; sub?: string; href: string; hrefLabel: string; children: React.ReactNode;
+  /** Native app only: a different heading/link label, and a list shown in
+      place of the horizontal card scroller (globals.css swaps them). */
+  appTitle?: string; appHrefLabel?: string; appList?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const nudge = (dir: 1 | -1) =>
@@ -35,16 +38,21 @@ function Rail({
     <section className="rail">
       <div className="rail-head">
         <div>
-          <h2 className="rail-t">{title}</h2>
+          <h2 className="rail-t">
+            {appTitle ? <><span className="web-only">{title}</span><span className="app-only">{appTitle}</span></> : title}
+          </h2>
           {sub && <p className="rail-s">{sub}</p>}
         </div>
         <div className="rail-ctl">
           <button onClick={() => nudge(-1)} aria-label="Scroll left"><ChevronLeft size={16} /></button>
           <button onClick={() => nudge(1)} aria-label="Scroll right"><ChevronRight size={16} /></button>
-          <Link href={href} className="rail-all">{hrefLabel} →</Link>
+          <Link href={href} className="rail-all">
+            {appHrefLabel ? <><span className="web-only">{hrefLabel} →</span><span className="app-only">{appHrefLabel}</span></> : <>{hrefLabel} →</>}
+          </Link>
         </div>
       </div>
-      <div className="rail-scroll" ref={ref}>{children}</div>
+      <div className={`rail-scroll${appList ? " has-app-list" : ""}`} ref={ref}>{children}</div>
+      {appList}
     </section>
   );
 }
@@ -123,13 +131,15 @@ export function GamesRail({ games }: { games: RailEvent[] }) {
       title="Play socially"
       sub="Someone booked a court and needs players. Take a spot."
       href="/discover" hrefLabel="See all games"
+      appTitle="Open games" appHrefLabel="See all"
+      appList={<GamesList games={games} />}
     >
       {games.map((g) => {
         const c = g.sport_color ?? sportColor(g.sport);
         // Play Together games (src/lib/playTogether/) live at their own
         // route, not /game/[id] — events_full rows (event_type: "pickup")
         // are the only ones that actually resolve there.
-        const href = g.event_type === "play_together" ? `/play-together/${g.id}` : `/game/${g.id}`;
+        const href = gameHref(g);
         return (
           <Link key={g.id} href={href} className="rc rc-game" style={{ ["--rc-accent" as string]: c }}>
             <div className="rc-sport" style={{ color: c }}>{g.sport}</div>
@@ -267,6 +277,107 @@ export function MatchCard({ m }: { m: RailMatch }) {
   );
 }
 
+// Arc look only (hidden elsewhere): live scores as a scoreboard. Each team
+// gets its own row with its score at the right edge, so long names fit and
+// the winner reads at a glance; the sport's detail line sits underneath.
+export function ArcLiveScores({ matches }: { matches: RailMatch[] }) {
+  if (matches.length === 0) return null;
+  return (
+    <section className="arc-only arc-live" aria-labelledby="arc-live-t">
+      <div className="arc-live-head">
+        <h2 id="arc-live-t">Live scores</h2>
+        <Link href="/tournaments">All tournaments</Link>
+      </div>
+      <div className="arc-live-rail">
+        {matches.map((m) => <ArcMatchCard key={m.id} m={m} />)}
+      </div>
+    </section>
+  );
+}
+
+// Set scores written "25-23, 26-28, 25-22" become one chip per set, each
+// marking which side took it. Anything else stays a plain line.
+function setChips(brief: string): { a: number; b: number }[] | null {
+  const parts = brief.split(/,\s*/);
+  const sets = parts.map((x) => x.match(/^(\d+)\s*[-–]\s*(\d+)$/));
+  if (parts.length < 2 || sets.some((x) => !x)) return null;
+  return sets.map((x) => ({ a: Number(x![1]), b: Number(x![2]) }));
+}
+
+function ArcMatchCard({ m }: { m: RailMatch }) {
+  const live = m.status === "live";
+  const completed = m.status === "completed";
+  const started = live || completed;
+  const intel = m.intel;
+  const pill = intel ? intelPill(intel) : null;
+  const isLive = pill ? pill.live : live;
+  const status = pill && started ? pill.label : live ? "Live" : completed ? "Full-time" : m.startsAt ? when(m.startsAt) : "Time to be set";
+  const a = intel ? intel.a || "0" : m.scoreA ?? 0;
+  const b = intel ? intel.b || "0" : m.scoreB ?? 0;
+  const long = !!intel && (String(a).length > 3 || String(b).length > 3);
+  const aWon = completed && m.winnerTeamId === m.teamA.id;
+  const bWon = completed && m.winnerTeamId === m.teamB.id;
+  const pens = !intel && started && m.pensA != null && m.pensB != null;
+  const brief = intel && started ? intel.brief ?? "" : "";
+  const chips = brief ? setChips(brief) : null;
+  // The period is in the sentence above; this line is the sport's own detail.
+  const line = intel && started ? (chips ? "" : brief) : pens ? `Penalties ${m.pensA}–${m.pensB}` : "";
+  const hasTabs = m.format !== "single_event";
+  const standingsTab = m.format === "knockout" ? "knockout" : "table";
+  const standingsLabel = m.format === "knockout" ? "Bracket" : "Table";
+
+  const side = (team: RailMatch["teamA"], won: boolean, lost: boolean) => (
+    <div className={`arc-mc-side${won ? " win" : ""}${lost ? " lose" : ""}`}>
+      <TeamBadge name={team.name} logoUrl={team.logoUrl} />
+      <span className="arc-mc-name">{team.name}</span>
+    </div>
+  );
+
+  return (
+    <article className={`arc-mc${isLive ? " is-live" : ""}`}>
+      <Link
+        href={intel ? `/tournaments/${m.tournamentId}/live/${intel.contestId}` : `/tournaments/${m.tournamentId}`}
+        className="arc-mc-hit"
+        aria-label={`${m.teamA.name}${started ? ` ${a}` : ""} against ${m.teamB.name}${started ? ` ${b}` : ""}. ${status}. ${m.tournamentName}`}
+      >
+        <div className="arc-mc-pitch">
+          <div className="arc-mc-top">
+            <span className="arc-mc-k">{m.sport} · {m.roundLabel}</span>
+            <span className={`arc-mc-st${isLive ? " live" : ""}`}>{isLive && <i aria-hidden="true" />}{status}</span>
+          </div>
+          <div className={`arc-mc-board${long ? " long" : ""}`}>
+            {side(m.teamA, aWon, bWon)}
+            <div className={`arc-mc-score${long ? " long" : ""}`}>
+              {started ? (
+                <><b className={bWon ? "dim" : ""}>{a}</b><i>–</i><b className={aWon ? "dim" : ""}>{b}</b></>
+              ) : <b className="vs">vs</b>}
+            </div>
+            {side(m.teamB, bWon, aWon)}
+          </div>
+          {/* Set scores (or the sport's own detail) under the score: always
+              one line, kept even when empty so every card is the same size. */}
+          <p className="arc-mc-sets" aria-label={chips ? `Sets: ${brief}` : undefined}>
+            {chips
+              ? chips.map((c, i) => (
+                  <span key={i}>{i > 0 && <i aria-hidden="true"> · </i>}<b className={c.a > c.b ? "w" : ""}>{c.a}</b>–<b className={c.b > c.a ? "w" : ""}>{c.b}</b></span>
+                ))
+              : line || "\u00a0"}
+          </p>
+        </div>
+        <div className="arc-mc-body">
+          <p className="arc-mc-comp">{m.tournamentName}</p>
+        </div>
+      </Link>
+      {hasTabs && (
+        <div className="arc-mc-foot">
+          <Link href={`/tournaments/${m.tournamentId}?tab=fixtures`}>Fixtures</Link>
+          <Link href={`/tournaments/${m.tournamentId}?tab=${standingsTab}`}>{standingsLabel}</Link>
+        </div>
+      )}
+    </article>
+  );
+}
+
 // The hero's live match as a slim notification rather than a full card:
 // live dot, both teams and the running score on one line, tap through to
 // the match. MatchCard stays the rail's card further down the page.
@@ -316,6 +427,97 @@ export function LiveMatchToast({ m }: { m: RailMatch }) {
         <small>{TOAST_ACCENT[m.sport] && <span className="rc-toast-sport"><ToastBall sport={m.sport} /></span>}{sub}</small>
       </span>
       <ChevronRight size={14} className="rc-toast-go" />
+    </Link>
+  );
+}
+
+
+function gameHref(g: RailEvent) {
+  return g.event_type === "play_together" ? `/play-together/${g.id}` : `/game/${g.id}`;
+}
+
+/** Native app only: open games as a compact list (time · game and ground ·
+    spots left), shown instead of the card scroller. */
+function GamesList({ games }: { games: RailEvent[] }) {
+  return (
+    <div className="app-only app-games">
+      {games.slice(0, 5).map((g) => {
+        const d = new Date(g.event_date);
+        const [hm, ap] = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: KTM }).split(" ");
+        const day = d.toLocaleDateString("en-CA", { timeZone: KTM }) === new Date().toLocaleDateString("en-CA", { timeZone: KTM })
+          ? ap
+          // en-US on purpose: en-GB month names differ between Node and browsers ("Sep" / "Sept").
+          : `${d.toLocaleDateString("en-US", { weekday: "short", timeZone: KTM })} ${ap}`;
+        return (
+          <Link key={g.id} href={gameHref(g)} className="app-game">
+            <span className="app-game-time"><b>{hm}</b><small>{day}</small></span>
+            <span className="app-game-txt">
+              <b>{g.title}</b>
+              <small>{[g.venue, g.sport].filter(Boolean).join(" · ")}</small>
+            </span>
+            <span className="app-game-spots">{g.slots_remaining} {g.slots_remaining === 1 ? "spot" : "spots"}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Native app only: the one card under the green top of home. It shows
+    what matters right now, in this order: a live match, else the next
+    open game with spots, else a nudge to book a ground. */
+export function AppNowCard({ live, game }: { live?: RailMatch; game?: RailEvent }) {
+  if (live) {
+    const intel = live.intel;
+    const a = intel ? intel.a || "0" : live.scoreA ?? 0;
+    const b = intel ? intel.b || "0" : live.scoreB ?? 0;
+    const line = intel
+      ? [intel.period, intel.brief].filter(Boolean).join(" · ")
+      : [live.sport, live.roundLabel].filter(Boolean).join(" · ");
+    return (
+      <Link
+        href={intel ? `/tournaments/${live.tournamentId}/live/${intel.contestId}` : `/tournaments/${live.tournamentId}`}
+        className="app-only app-now"
+        aria-label={`Live: ${live.teamA.name} ${a}, ${live.teamB.name} ${b}. ${live.tournamentName}`}
+      >
+        <span className="app-now-k"><i className="app-now-dot" />Live · {live.tournamentName}</span>
+        <span className="app-now-score">
+          <span className="app-now-teams"><b>{live.teamA.name}</b><b>{live.teamB.name}</b></span>
+          <span className="app-now-num">{a}<em>–</em>{b}</span>
+        </span>
+        {line && <span className="app-now-line">{line}</span>}
+      </Link>
+    );
+  }
+  if (game) {
+    const d = new Date(game.event_date);
+    const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: KTM });
+    const day = d.toLocaleDateString("en-US", { weekday: "short", timeZone: KTM }).toUpperCase();
+    const date = d.toLocaleDateString("en-US", { day: "numeric", timeZone: KTM });
+    return (
+      <Link href={gameHref(game)} className="app-only app-now">
+        <span className="app-now-row">
+          <span className="app-now-date"><small>{day}</small><b>{date}</b></span>
+          <span className="app-now-txt">
+            <span className="app-now-k">Open game near you</span>
+            <b>{time} · {game.title}</b>
+            <small>{[game.venue, `${game.slots_remaining} ${game.slots_remaining === 1 ? "spot" : "spots"} left`].filter(Boolean).join(" · ")}</small>
+          </span>
+          <span className="app-now-go">Join</span>
+        </span>
+      </Link>
+    );
+  }
+  return (
+    <Link href="/create" className="app-only app-now">
+      <span className="app-now-row">
+        <span className="app-now-txt">
+          <span className="app-now-k">Nothing on yet</span>
+          <b>Book a ground and start a game</b>
+          <small>Open your booking and others can fill the spots.</small>
+        </span>
+        <span className="app-now-go">Book</span>
+      </span>
     </Link>
   );
 }

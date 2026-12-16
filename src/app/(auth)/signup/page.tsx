@@ -296,7 +296,7 @@ function RoleCard({ active, onClick, title, desc }: {
   active: boolean; onClick: () => void; title: string; desc: string;
 }) {
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} className={`role-card${active ? " on" : ""}`} aria-pressed={active}
       style={{
         textAlign: "left", cursor: "pointer",
         background: active ? "rgba(10,143,95,0.14)" : "color-mix(in srgb, var(--text) 5%, transparent)",
@@ -306,7 +306,7 @@ function RoleCard({ active, onClick, title, desc }: {
         color: "inherit", fontFamily: "inherit",
       }}>
       <div style={{ fontWeight: 700, fontSize: 14, color: active ? "var(--sodium-2)" : "var(--text)" }}>{title}</div>
-      <div style={{ fontSize: 11.5, color: "var(--dim)", marginTop: 2 }}>{desc}</div>
+      <div className="role-card-d" style={{ fontSize: 11.5, color: "var(--dim)", marginTop: 2 }}>{desc}</div>
     </button>
   );
 }

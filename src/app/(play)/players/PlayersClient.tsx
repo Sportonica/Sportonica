@@ -25,7 +25,7 @@ export default function PlayersClient({ initial }: { initial: PlayerListItem[] }
 
   return (
     <div>
-      <div style={{ position: "relative", marginBottom: 20 }}>
+      <div className="pl-search" style={{ position: "relative", marginBottom: 20 }}>
         <Search size={15} style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", opacity: 0.5 }} />
         <input
           value={q}
@@ -45,16 +45,16 @@ export default function PlayersClient({ initial }: { initial: PlayerListItem[] }
           <div style={{ fontSize: 13.5 }}>{q ? "No players match that search." : "No players to show yet."}</div>
         </div>
       ) : (
-        <div style={{ opacity: pending ? 0.5 : 1, transition: "opacity .15s" }}>
+        <div className="pl-list" style={{ opacity: pending ? 0.5 : 1, transition: "opacity .15s" }}>
           {players.map((p) => {
             const name = p.full_name ?? p.username ?? "Player";
             return (
-              <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line, rgba(255,255,255,.1))" }}>
+              <div key={p.id} className="pl-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--line, rgba(255,255,255,.1))" }}>
                 <ProfileLink username={p.username} label={`${name}'s profile`} style={{ flexShrink: 0 }}>
-                  <div style={{
+                  <div className="pl-av" style={{
                     width: 44, height: 44, borderRadius: "50%", overflow: "hidden",
                     background: "linear-gradient(150deg,#006241,#1e3932)", display: "grid", placeItems: "center",
-                    fontSize: 16, fontWeight: 800, color: "#0B0D11",
+                    fontSize: 16, fontWeight: 800, color: "#fff",
                   }}>
                     {p.avatar_url
                       // eslint-disable-next-line @next/next/no-img-element
@@ -63,7 +63,7 @@ export default function PlayersClient({ initial }: { initial: PlayerListItem[] }
                   </div>
                 </ProfileLink>
                 <ProfileLink username={p.username} label={`${name}'s profile`} style={{ flex: 1, minWidth: 0, textDecoration: "none", color: "inherit" }}>
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>{name}</div>
+                  <div className="pl-name" style={{ fontSize: 14, fontWeight: 700 }}>{name}</div>
                   {p.username && <div style={{ fontSize: 12, opacity: 0.55 }}>@{p.username}</div>}
                 </ProfileLink>
                 <FriendRequestButton profileId={p.id} initial={p.relationship} />

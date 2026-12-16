@@ -600,3 +600,109 @@
   justify-content: center;
   margin: 12px 0;
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Native app only: CANOPY auth (login, signup, forgot/reset password).
+   The same language as the app's main screens: a green canopy holding
+   the brand and the one line of welcome, one white card riding up into
+   it with the form. Flat colours, no aurora, no tilt, no glow. The
+   website keeps the layout above.
+   ════════════════════════════════════════════════════════════════ */
+html.capacitor-native .auth {
+  display: block; min-height: 100dvh;
+  background: var(--cn-cream, #F7F4EE);
+  overflow: visible;
+  --text: var(--cn-ink, #14171E);
+  --dim: var(--cn-mute, #6B717A);
+  --faint: #8A9098;
+  --line-2: #E6E0D4;
+  --sodium: var(--cn-green, #006241);
+  --sodium-2: var(--cn-green, #006241);
+}
+html.capacitor-native .auth::before,
+html.capacitor-native .auth::after,
+html.capacitor-native .auth-stage::before,
+html.capacitor-native .auth-stage::after,
+html.capacitor-native .auth-card::before,
+html.capacitor-native .auth-card-glow,
+html.capacitor-native .auth-foot,
+html.capacitor-native .auth-brand-mobile,
+html.capacitor-native .abtn-sheen { display: none !important; }
+
+/* The canopy: the desktop atmosphere panel, brought back as the green top. */
+html.capacitor-native .auth-stage {
+  display: flex !important; flex-direction: column; justify-content: flex-start; gap: 22px;
+  padding: calc(env(safe-area-inset-top, 0px) + 76px) 22px calc(var(--cn-tail, 46px) + 12px);
+  background: var(--cn-green, #006241) !important;
+  border: 0; color: #fff;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html.capacitor-native .auth-brand { gap: 10px; opacity: 1; animation: none; }
+html.capacitor-native .auth-brand-mark {
+  width: 34px; height: 34px; padding: 5px; box-sizing: border-box;
+  background: #fff; border-radius: 11px; filter: none !important; animation: none;
+}
+html.capacitor-native .auth-brand-name { font-size: 18px; color: #fff; }
+html.capacitor-native .auth-tagline h2 {
+  color: #fff; font-size: 26px; letter-spacing: -0.8px; line-height: 1.12; margin: 0 0 8px;
+  opacity: 1; animation: none;
+}
+html.capacitor-native .auth-tagline h2 em {
+  background: none; -webkit-text-fill-color: var(--cn-mint, #BFE0D0); color: var(--cn-mint, #BFE0D0);
+}
+html.capacitor-native .auth-tagline p {
+  color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.5; opacity: 1; animation: none;
+}
+
+/* Back: a glass square on green, like every other canopy button. */
+html.capacitor-native .auth-navback {
+  top: calc(env(safe-area-inset-top, 0px) + 18px); left: 18px;
+  width: 42px; height: 42px; border-radius: 14px;
+  background: var(--cn-glass, rgba(255,255,255,.13)); border: 0; color: #fff;
+  backdrop-filter: none;
+}
+
+/* The bridge card carries the form. */
+html.capacitor-native .auth-form-wrap {
+  display: block; padding: 0 14px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  margin-top: calc(-1 * var(--cn-tail, 46px));
+}
+html.capacitor-native .auth-card {
+  max-width: 460px; margin: 0 auto;
+  padding: 24px 20px 22px; border-radius: 22px;
+  background: #fff !important; border: 0 !important;
+  box-shadow: var(--cn-shadow, 0 10px 28px -14px rgba(20,23,30,.18)) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  transform: none !important;
+}
+html.capacitor-native .auth-card h1 { font-size: 20px; letter-spacing: -0.4px; margin: 0 0 4px; color: var(--cn-ink, #14171E); }
+html.capacitor-native .auth-card .sub { font-size: 13.5px; margin: 0 0 18px; }
+
+/* Fields: cream wells, green focus ring, nothing glowing. */
+html.capacitor-native .afield-input,
+html.capacitor-native .auth-input {
+  background: var(--cn-cream, #F7F4EE) !important; border: 1px solid transparent; border-radius: 14px;
+}
+html.capacitor-native .afield-input:focus,
+html.capacitor-native .auth-input:focus {
+  background: #fff !important; border-color: var(--cn-green, #006241);
+  box-shadow: 0 0 0 3px var(--cn-tint, #E8F2EC);
+}
+html.capacitor-native .afield-underline { display: none; }
+
+/* One solid green action. */
+html.capacitor-native .abtn,
+html.capacitor-native .auth-btn {
+  background: var(--cn-green, #006241) !important; color: #fff !important;
+  box-shadow: none !important; filter: none !important; border-radius: 14px;
+}
+html.capacitor-native .abtn:active:not(:disabled) { background: var(--cn-deep, #004A31) !important; }
+
+html.capacitor-native .auth .g-btn { box-shadow: none !important; border: 1px solid #E6E0D4 !important; border-radius: 14px; }
+html.capacitor-native .auth-or { opacity: 1; color: #A3A8AE; }
+html.capacitor-native .auth-or::before,
+html.capacitor-native .auth-or::after { background: #EEE9DF; }
+html.capacitor-native .auth-forgot a { color: var(--cn-green, #006241); font-weight: 600; }
+html.capacitor-native .auth-alt a { color: var(--cn-green, #006241); }
+html.capacitor-native .auth-alt a svg { display: inline-block; }
+html.capacitor-native .auth .ap-btn { box-shadow: none !important; border-radius: 14px; }

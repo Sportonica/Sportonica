@@ -5,10 +5,13 @@ import Link from "next/link";
 import {
   ExternalLink, ChevronRight, Pencil, Wallet, KeyRound, Bell, SlidersHorizontal,
   ShieldQuestion, LifeBuoy, ScrollText, LogOut, Users, LayoutDashboard, Trash2, Mail,
+  ClipboardList, Trophy, Smartphone,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { forgetPushToken } from "@/lib/push/client";
 import ShareButton from "@/app/p/[username]/ShareButton";
+import BackButton from "@/components/nav/BackButton";
+import AppLookSwitch from "@/components/AppLookSwitch";
 import { sportColor, normalizeSport } from "@/lib/sports";
 import type { PlayerProfile, PlayerStats, SportCount, Badge, ActivitySummary } from "@/lib/profile/queries";
 
@@ -40,6 +43,50 @@ export default function ProfileHub({
 
   return (
     <div className="pf-wrap" style={{ maxWidth: 720 }}>
+      {/* ── App only: green profile card (photo, name, sports, stats) and
+          the main shortcuts, from the app design. The website keeps the
+          header and stats below. ── */}
+      <div className="app-only pfa">
+        <div className="pfa-top">
+          <BackButton className="pfa-btn" iconSize={19} />
+          <Link href="/profile/edit" className="pfa-btn pfa-edit">Edit profile</Link>
+        </div>
+        <div className="pfa-id">
+          {profile.avatar_url
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img className="pfa-av" src={profile.avatar_url} alt={name} />
+            : <span className="pfa-av">{name.charAt(0).toUpperCase()}</span>}
+          <div className="pfa-txt">
+            <h1>{name}</h1>
+            <p>@{profile.username}{profile.city ? ` · ${profile.city}` : ""}</p>
+            {sports.length > 0 && (
+              <div className="pfa-sports">
+                {sports.slice(0, 3).map((sp, i) => <span key={sp.sport} className={i === 0 ? "on" : ""}>{sp.sport}</span>)}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="pfa-stats">
+          <div><b>{stats.games_played}</b><span>Games</span></div>
+          <div><b>{profile.trust_score ?? 50}</b><span>Karma</span></div>
+          <div><b>{sports.length}</b><span>Sports</span></div>
+        </div>
+      </div>
+      <div className="app-only pfa-list">
+        <Row href="/my-games" icon={<ClipboardList size={16} />} label="My games" />
+        <Row href={`/p/${profile.username}`} icon={<ExternalLink size={16} />} label="View public profile" />
+        <Row href="/profile/payments" icon={<Wallet size={16} />} label="Bookings and payments" />
+        <Row href="/organize" icon={<Trophy size={16} />} label="Organizer dashboard" />
+        <Link href="/profile/verify-phone" className="pf-hub-row">
+          <span className="pf-hub-row-icon"><Smartphone size={16} /></span>
+          <span className="pf-hub-row-label">Verify phone</span>
+          {profile.phone_verified_at
+            ? <span className="pfa-ok">Verified</span>
+            : <span className="pfa-warn">Not verified</span>}
+        </Link>
+        <AppLookSwitch />
+      </div>
+
       {/* ── Profile header ── */}
       <div className="pf-hub-header">
         {profile.avatar_url ? (
@@ -62,7 +109,7 @@ export default function ProfileHub({
         <div><b>{sports.length}</b><span>Sports</span></div>
       </div>
 
-      <Link href={`/p/${profile.username}`} className="pf-btn ghost" style={{ marginTop: 18 }}>
+      <Link href={`/p/${profile.username}`} className="pf-btn ghost web-only" style={{ marginTop: 18 }}>
         <ExternalLink size={14} /> View Public Profile
       </Link>
 
