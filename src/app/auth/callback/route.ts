@@ -39,10 +39,18 @@ export async function GET(request: Request) {
   }
 
   const sb = await createClient();
-  const { error } = await sb.auth.exchangeCodeForSession(code);
+  const { data: exchanged, error } = await sb.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("[auth/callback] exchange failed:", error.message);
     return failed("signin_failed");
+  }
+
+  // Sign in with Apple: keep Apple's refresh token so deleting the account
+  // can revoke it (db/apple_signin_tokens.sql). Supabase only shows it now.
+  const appleToken = exchanged.session?.provider_refresh_token;
+  if (appleToken && exchanged.user?.app_metadata?.provider === "apple") {
+    const { error: saveErr } = await sb.rpc("save_my_apple_token", { p_token: appleToken });
+    if (saveErr) console.error("[auth/callback] apple token not saved:", saveErr.message);
   }
 
   const { data: { user } } = await sb.auth.getUser();
