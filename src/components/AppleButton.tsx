@@ -44,7 +44,10 @@ export default function AppleButton({
     const { data, error } = await sb.auth.signInWithOAuth({
       provider: "apple",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+        // iOS app: the callback page may load inside the Safari sheet
+        // instead of reopening the app (see /auth/callback), so tell it
+        // to hand the code back through sportonica://.
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}${Capacitor.getPlatform() === "ios" ? "&app=ios" : ""}`,
         // Without this supabase-js navigates the page to Apple at once.
         // In the iOS app that is a navigation off sportonica.com, which
         // Capacitor hands to Safari: App Review rejected 1.0 for exactly

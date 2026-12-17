@@ -99,13 +99,20 @@ export default function CapacitorBridge() {
       Browser.close().catch(() => {});
       try {
         const url = new URL(event.url);
-        const path = `${url.pathname}${url.search}${url.hash}`;
+        // sportonica://auth/callback?… parses with "auth" as the host, so
+        // put it back in front of the path.
+        const pathname = url.protocol === "sportonica:" ? `/${url.host}${url.pathname}` : url.pathname;
+        // app=ios makes /auth/callback hand off to the app instead of
+        // signing in (see route.ts). Here, inside the app, drop it so the
+        // callback does the real exchange.
+        url.searchParams.delete("app");
+        const path = `${pathname}${url.search}${url.hash}`;
         // /auth/callback is a route handler that sets the session cookie
         // and redirects. A client-side router.push lands on the router's
         // cached, signed-out render of the destination, so the app looked
         // signed out until it was reopened. A full load renders the
         // destination with the new session.
-        if (url.pathname.startsWith("/auth/")) window.location.assign(path);
+        if (pathname.startsWith("/auth/")) window.location.assign(path);
         else router.push(path);
       } catch {
         // Not a URL we can parse into an in-app route — ignore rather
