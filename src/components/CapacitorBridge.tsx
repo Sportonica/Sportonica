@@ -71,13 +71,6 @@ export default function CapacitorBridge() {
     // fires once this component — meaning the remote page — has actually
     // mounted, rather than a fixed timer that risks a blank-white gap on
     // a slow connection or hanging around too long on a fast one.
-    // Start the app-open intro (layout.tsx / globals.css) as the native
-    // splash lifts, then take the layer away once it has faded.
-    const html = document.documentElement;
-    if (html.classList.contains("intro-on")) {
-      html.classList.add("intro-go");
-      window.setTimeout(() => html.classList.remove("intro-on", "intro-go"), 1500);
-    }
     SplashScreen.hide().catch(() => {});
 
     syncStatusBar();
