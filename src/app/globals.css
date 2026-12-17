@@ -13,6 +13,12 @@
 }
 @import "tailwindcss";
 
+/* Tailwind's preflight makes every svg display:block, which put inline
+   icons on a line of their own (game page "0/9", manage page venue and
+   time). An icon given an inline vertical-align was always meant to sit
+   in the text. */
+svg[style*="vertical-align"] { display: inline-block; }
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -926,3 +932,77 @@ html.capacitor-native .disc-mapsection-h,
 html.capacitor-native .pf-sec-t { font-size: 17px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: -0.3px !important; }
 html.capacitor-native, html.capacitor-native [data-theme="paper"] { --bg: #F7F4EE; }
 html.capacitor-native .ac-card .ac-sec span { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; text-transform: none; color: var(--cn-ink); }
+
+/* ── Wordmark: the "SPORTONICA" lettering from the logo ─────────────
+   Montserrat ExtraBold Italic, capitals, only where the name sits next
+   to the logo mark. Everything else keeps Inter / Bricolage. */
+@font-face {
+  font-family: 'Montserrat'; font-style: italic; font-weight: 800; font-display: swap;
+  src: url('/fonts/montserrat-800i-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root { --wordmark: 'Montserrat', 'Inter', system-ui, sans-serif; }
+.brand-wordmark { font-family: var(--wordmark); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0; }
+/* The app forces Inter on every element (above); the wordmark is the
+   one exception. */
+html.capacitor-native body :is(.brand-wordmark, .auth-brand-name, .plt-name, .adm-brand-name, .adm-mobilebar-brand span) {
+  font-family: var(--wordmark) !important; font-style: italic !important; font-weight: 800 !important;
+  text-transform: uppercase; letter-spacing: 0 !important;
+}
+
+/* ── App-open intro (native app only) ────────────────────────────────
+   The native splash (ios Splash.imageset) is the wordmark alone on
+   white, drawn aspect-fill from a 1366pt square. The stage below is that
+   same square, so the wordmark lines up exactly; the runner mark then
+   runs in from the left with a speed streak and the layer fades out.
+   Geometry is in the splash's 1366 units (--s = one unit). */
+.app-intro { display: none; }
+html.intro-on .app-intro {
+  display: block; position: fixed; inset: 0; z-index: 2147483000; background: #fff;
+  /* Fallback: never strand the layer if the start signal never comes. */
+  animation: app-intro-out .3s 8s ease forwards;
+}
+.app-intro-stage {
+  --side: max(100vw, 100vh); --s: calc(var(--side) / 1366);
+  position: absolute; left: 50%; top: 50%; width: var(--side); height: var(--side);
+  transform: translate(-50%, -50%);
+  background: url('/splash/wordmark.png') center / 100% 100% no-repeat;
+}
+.app-intro-runner {
+  position: absolute; left: calc(470 * var(--s)); top: calc(470 * var(--s));
+  width: calc(445 * var(--s)); height: calc(362 * var(--s)); opacity: 0;
+}
+.app-intro-streak {
+  position: absolute; height: calc(9 * var(--s)); border-radius: 99px; background: #0B4F2E;
+  transform-origin: right center; opacity: 0;
+}
+/* Trailing the runner's back. On a phone only units ~370-1000 of the
+   square are on screen, so keep them right of 380. */
+.app-intro-streak:nth-child(1) { left: calc(440 * var(--s)); top: calc(598 * var(--s)); width: calc(105 * var(--s)); }
+.app-intro-streak:nth-child(2) { left: calc(400 * var(--s)); top: calc(640 * var(--s)); width: calc(130 * var(--s)); }
+.app-intro-streak:nth-child(3) { left: calc(450 * var(--s)); top: calc(682 * var(--s)); width: calc(80 * var(--s)); }
+
+html.intro-go .app-intro { animation: app-intro-out .35s 1.05s ease forwards; }
+html.intro-go .app-intro-runner { animation: app-intro-run .62s cubic-bezier(.16,.84,.24,1) forwards; }
+html.intro-go .app-intro-streak { animation: app-intro-streak .7s .12s ease-out forwards; }
+html.intro-go .app-intro-streak:nth-child(2) { animation-delay: .17s; }
+html.intro-go .app-intro-streak:nth-child(3) { animation-delay: .22s; }
+
+@keyframes app-intro-run {
+  0%   { opacity: 1; transform: translateX(-110vw) skewX(-14deg); }
+  72%  { opacity: 1; transform: translateX(4%) skewX(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes app-intro-streak {
+  0%   { opacity: 0; transform: scaleX(0); }
+  35%  { opacity: .85; transform: scaleX(1); }
+  100% { opacity: 0; transform: translateX(-35%) scaleX(.4); }
+}
+@keyframes app-intro-out { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro-go .app-intro-runner { animation: app-intro-fade .25s ease forwards; }
+  html.intro-go .app-intro-streak { animation: none; }
+}
+@keyframes app-intro-fade { from { opacity: 0; } to { opacity: 1; } }
+

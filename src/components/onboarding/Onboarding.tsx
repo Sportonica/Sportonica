@@ -304,7 +304,7 @@ export default function Onboarding() {
           <button className="ob-brand" onClick={() => finish("/")} aria-label="Sportonica home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/mark.png" alt="" />
-            Sportonica
+            <span className="brand-wordmark">Sportonica</span>
           </button>
           <button className="ob-skip" onClick={() => finish()}>
             Skip

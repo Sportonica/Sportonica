@@ -524,7 +524,7 @@ export default function HomeClient({ rails }: { rails?: HomeRails }) {
           <Link href="/" style={{ textDecoration:"none", display:"flex", alignItems:"center", gap:"8px" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/mark.png" alt="" width={22} height={22} />
-            <span style={{ fontSize:"18px", fontWeight:800, color:"var(--chalk)", fontFamily:"'Inter',sans-serif" }}>Sportonica</span>
+            <span className="brand-wordmark" style={{ fontSize:"17px", color:"var(--chalk)" }}>Sportonica</span>
           </Link>
           <div style={{ display:"flex", gap:"32px", flexWrap:"wrap" as const }}>
             {[

@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { actionError, type ActionError, dbActionError } from "@/lib/actionError";
+import { hasObjectionable, OBJECTIONABLE_MESSAGE } from "@/lib/moderation/filter";
 import { filterSafeSearchTerm } from "@/lib/validation/search";
 
 async function requireUser() {
@@ -22,6 +23,7 @@ export async function createSquad(input: {
 }) {
   const { sb, user } = await requireUser();
   if (!user) return actionError("UNAUTHORIZED");
+  if (hasObjectionable([input.name, input.area, input.schedule, input.description].join(" "))) return actionError(OBJECTIONABLE_MESSAGE);
   const { data, error } = await sb.from("squads").insert({
     creator_id: user.id,
     name: input.name.trim(),
@@ -142,6 +144,7 @@ export async function sendSquadMessage(squadId: string, body: string) {
   const text = body.trim();
   if (!text) return;
   if (text.length > 1000) return actionError("Message too long.");
+  if (hasObjectionable(text)) return actionError(OBJECTIONABLE_MESSAGE);
   const { error } = await sb.from("squad_messages").insert({
     squad_id: squadId, user_id: user.id, body: text,
   });

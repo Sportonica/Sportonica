@@ -1550,7 +1550,7 @@ html.capacitor-native.look-arc .adm-mobilebar-btn {
 html.capacitor-native.look-arc .plt-k,
 html.capacitor-native.look-arc .adm-mobilebar .adm-brand-mark { border-radius: 50%; background: var(--arc-mint); padding: 4px; }
 html.capacitor-native.look-arc .plt-name,
-html.capacitor-native.look-arc .adm-mobilebar-brand span { font-family: var(--arc-display) !important; font-weight: 700 !important; }
+html.capacitor-native.look-arc .adm-mobilebar-brand span { font-family: var(--wordmark) !important; font-style: italic !important; font-weight: 800 !important; text-transform: uppercase; }
 html.capacitor-native.look-arc .plt-sub { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; opacity: 1 !important; color: var(--arc-soft); }
 /* the console nav on phones: a row of round glass pills */
 html.capacitor-native.look-arc .plt-nav { gap: 8px !important; padding-bottom: 4px !important; }
@@ -1562,7 +1562,7 @@ html.capacitor-native.look-arc .plt-nav a:hover { background: rgba(255,255,255,.
 /* the drawer */
 html.capacitor-native.look-arc .adm-side { background: #fff !important; box-shadow: 24px 0 60px -30px rgba(21,32,27,.4) !important; }
 html.capacitor-native.look-arc .adm-side-close { width: 44px !important; height: 44px !important; border-radius: 22px !important; border: 0 !important; }
-html.capacitor-native.look-arc .adm-brand-name { font-family: var(--arc-display) !important; font-weight: 700 !important; }
+html.capacitor-native.look-arc .adm-brand-name { font-family: var(--wordmark) !important; font-style: italic !important; font-weight: 800 !important; text-transform: uppercase; }
 html.capacitor-native.look-arc .adm-brand-sub,
 html.capacitor-native.look-arc .adm-navlabel { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; }
 html.capacitor-native.look-arc .adm-navlink { min-height: 46px; border-radius: 23px !important; border: 0 !important; font-weight: 500; }

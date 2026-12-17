@@ -12,12 +12,6 @@ export const SKILL_LEVEL_OPTIONS: { value: SkillLevel; label: string }[] = [
   { value: "advanced", label: "Advanced" },
 ];
 
-export const SKILL_LEVEL_LABEL: Record<SkillLevel, string> = {
-  any: "All levels",
-  beginner: "Beginner friendly",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
 
 export default function SkillLevelPicker({
   value, onChange,

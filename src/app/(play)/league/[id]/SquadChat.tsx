@@ -20,6 +20,7 @@ export default function SquadChat({
   const sb = createClient();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [text, setText] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const bottomRef = useRef<HTMLDivElement>(null);
   // cache of user profiles so realtime messages can show a name/avatar
@@ -68,6 +69,7 @@ export default function SquadChat({
     const body = text.trim();
     if (!body) return;
     setText("");
+    setSendError(null);
     startTransition(async () => {
       try {
         const res = await sendSquadMessage(squadId, body);
@@ -77,6 +79,7 @@ export default function SquadChat({
             return;
           }
           setText(body); // restore on other failures
+          setSendError(res.message);
         }
       }
       catch {
@@ -155,6 +158,9 @@ export default function SquadChat({
           <Send size={16} />
         </button>
       </div>
+      {sendError && (
+        <div role="alert" style={{ padding: "0 12px 10px", fontSize: 12.5, color: "#ef4444" }}>{sendError}</div>
+      )}
     </div>
   );
 }
