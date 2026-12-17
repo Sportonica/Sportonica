@@ -950,3 +950,82 @@ html.capacitor-native body :is(.brand-wordmark, .auth-brand-name, .plt-name, .ad
   text-transform: uppercase; letter-spacing: 0 !important;
 }
 
+/* ── App-open intro (native iOS app, once per launch) ────────────────
+   Picks up exactly where the native splash leaves the runner mark
+   (Splash.imageset: mark centred on a 1366pt square, drawn aspect-fill),
+   so --s is one splash unit. The mark is four layers (head, arm, body,
+   back leg). It sets, then sprints off piece by piece; its trail fills
+   the screen as running-track lanes, which sweep away to show the app. */
+.app-intro { display: none; }
+html.intro-on .app-intro {
+  display: block; position: fixed; inset: 0; z-index: 2147483000;
+  background: #fff; overflow: hidden; pointer-events: none;
+  /* Never strand the layer if the start signal never comes. */
+  animation: app-intro-gone .3s 8s ease forwards;
+}
+.app-intro-stage {
+  --side: max(100vw, 100vh); --s: calc(var(--side) / 1366);
+  position: absolute; left: 50%; top: 50%; width: var(--side); height: var(--side);
+  transform: translate(-50%, -50%);
+}
+.app-intro-mark {
+  position: absolute; left: calc(573.9 * var(--s)); top: calc(574.4 * var(--s));
+  width: calc(218 * var(--s)); height: calc(177.5 * var(--s));
+}
+.app-intro-mark img { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+/* The lap: the runner again, in white, crossing the green track. */
+.app-intro-mark .app-intro-lap { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateX(-100vw); z-index: 1; }
+.app-intro-lanes { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.app-intro-lanes i {
+  flex: 1; background: #0B4A2A; transform: translateX(-101%);
+  border-top: 2px solid rgba(255,255,255,.4);
+}
+.app-intro-lanes i:first-child { border-top: 0; }
+
+/* Start (CapacitorBridge adds intro-go as the native splash lifts).
+   Lanes are numbered by distance from the runner's lane (the middle):
+   --d 0..3. The middle leads in and out, so the track forms an arrow
+   behind the runner and peels away the same way. */
+.app-intro-lanes i:nth-child(4) { --d: 0; }
+.app-intro-lanes i:nth-child(3), .app-intro-lanes i:nth-child(5) { --d: 1; }
+.app-intro-lanes i:nth-child(2), .app-intro-lanes i:nth-child(6) { --d: 2; }
+.app-intro-lanes i:nth-child(1), .app-intro-lanes i:nth-child(7) { --d: 3; }
+html.intro-go .app-intro { animation: app-intro-clear 1ms .86s forwards, app-intro-gone 1ms 1.5s forwards; }
+html.intro-go .app-intro-mark .app-intro-lap { animation: app-intro-lap .5s cubic-bezier(.3,.1,.7,.9) .74s forwards; }
+html.intro-go .app-intro-mark img {
+  animation: var(--set) .24s cubic-bezier(.3,0,.2,1) forwards,
+             app-intro-launch .36s cubic-bezier(.6,0,.8,.3) var(--go) forwards;
+}
+html.intro-go .app-intro-mark img:nth-child(4) { --set: app-intro-set-leg;  --go: .24s; }
+html.intro-go .app-intro-mark img:nth-child(3) { --set: app-intro-set-body; --go: .27s; }
+html.intro-go .app-intro-mark img:nth-child(2) { --set: app-intro-set-arm;  --go: .30s; }
+html.intro-go .app-intro-mark img:nth-child(1) { --set: app-intro-set-head; --go: .33s; }
+html.intro-go .app-intro-lanes i {
+  animation: app-intro-lane-in .42s cubic-bezier(.45,0,.25,1) calc(.36s + var(--d) * .05s) forwards,
+             app-intro-lane-out .38s cubic-bezier(.55,0,.85,.4) calc(.9s + var(--d) * .06s) forwards;
+}
+
+@keyframes app-intro-set-leg  { to { transform: translate(-12%, 2%) rotate(-5deg); } }
+@keyframes app-intro-set-body { to { transform: translate(-8%, 3%) rotate(-3deg); } }
+@keyframes app-intro-set-arm  { to { transform: translate(-6%, 5%) rotate(-6deg); } }
+@keyframes app-intro-set-head { to { transform: translate(-4%, 9%); } }
+@keyframes app-intro-launch {
+  from { transform: translate(-8%, 4%); }
+  to   { transform: translateX(calc(100vw + 140%)) skewX(-24deg) scaleX(1.4); }
+}
+@keyframes app-intro-lap {
+  from { transform: translateX(-75vw) skewX(-16deg); }
+  to   { transform: translateX(calc(75vw + 60%)) skewX(-16deg); }
+}
+@keyframes app-intro-lane-in  { from { transform: translateX(-101%); } to { transform: none; } }
+@keyframes app-intro-lane-out { from { transform: none; } to { transform: translateX(101%); } }
+@keyframes app-intro-clear { to { background: transparent; } }
+@keyframes app-intro-gone  { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro-go .app-intro { animation: app-intro-gone .3s .1s ease forwards; }
+  html.intro-go .app-intro-mark img, html.intro-go .app-intro-lanes i, html.intro-go .app-intro-lap { animation: none; }
+  .app-intro-lap { display: none; }
+}
+
+
