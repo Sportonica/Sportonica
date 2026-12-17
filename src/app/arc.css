@@ -518,6 +518,41 @@ html.capacitor-native.look-arc .pf-hub-logout {
   html.capacitor-native.look-arc body { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* iPad and other wide screens in the app: the website's floating side
+   rail sat on top of page content (sport tiles, date strip, stat cards).
+   Use the phone's bottom capsule instead, centred. */
+@media (min-width: 781px) {
+  html.capacitor-native.look-arc .dock {
+    top: auto; right: auto; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateZ(0); -webkit-transform: translateX(-50%) translateZ(0);
+    flex-direction: row; align-items: center; gap: 10px; height: 64px; max-height: none;
+    padding: 0 8px !important; border-radius: 32px; border: 0;
+    background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+    box-shadow: 0 12px 32px -12px rgba(21,32,27,.28), 0 1px 2px rgba(21,32,27,.06);
+  }
+  html.capacitor-native.look-arc .dock-item {
+    width: 48px !important; height: 48px !important; border-radius: 24px; border: 0 !important;
+    display: flex !important; align-items: center; justify-content: center; gap: 8px;
+    background: none !important; box-shadow: none !important; transform: none !important;
+    color: var(--arc-mute);
+  }
+  html.capacitor-native.look-arc .dock-item::before { display: none; }
+  html.capacitor-native.look-arc .dock-item svg { width: 21px; height: 21px; filter: none !important; }
+  html.capacitor-native.look-arc .dock-label {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; opacity: 1; transform: none; padding: 0; border: 0; box-shadow: none;
+  }
+  html.capacitor-native.look-arc .dock-item.active {
+    width: auto !important; padding: 0 18px 0 14px !important; background: var(--arc-green) !important; color: #fff !important;
+  }
+  html.capacitor-native.look-arc .dock-item.active .dock-label {
+    position: static !important; width: auto; height: auto; overflow: visible; clip: auto;
+    background: none; color: inherit; font-size: 14px !important; font-weight: 600 !important;
+  }
+  html.capacitor-native.look-arc .dock-label::after { display: none; }
+  html.capacitor-native.look-arc body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* Tournaments header: search as a round glass button; the box opens under it. */
 html.capacitor-native.look-arc .ev-app .app-search-box { display: none !important; }
 html.capacitor-native.look-arc .ev-app .app-search-box.arc-open { display: flex !important; margin-top: 12px; }
