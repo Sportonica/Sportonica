@@ -63,7 +63,7 @@ const LOOK_SCRIPT = `(function(){try{var d=document.documentElement,C=window.Cap
   process.env.NODE_ENV === 'development'
     ? "var q=new URLSearchParams(location.search),p=q.get('app');if(p==='1')sessionStorage.setItem('dev-app-look','1');if(p==='0')sessionStorage.removeItem('dev-app-look');if(sessionStorage.getItem('dev-app-look')==='1')n=true;"
     : ''
-}if(n){d.classList.add('capacitor-native');d.classList.add('look-arc')}}catch(e){}})()`
+}if(n){d.classList.add('capacitor-native');d.classList.add('look-arc');if(C&&C.getPlatform&&C.getPlatform()==='ios'&&!sessionStorage.getItem('sportonica:intro')){sessionStorage.setItem('sportonica:intro','1');d.classList.add('intro-on')}}}catch(e){}})()`
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined
@@ -80,6 +80,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NavProgress />
         <NavWrapper />
         <main id="main-content" tabIndex={-1}>{children}</main>
+        {/* App-open intro (iOS app, once per launch): picks up from the
+            wordmark-only native splash and runs the runner mark in. iOS
+            only until the Android splash drawable is the wordmark too. Hidden
+            unless LOOK_SCRIPT set html.intro-on; CapacitorBridge starts it
+            (intro-go) as the native splash hides. See globals.css. */}
+        <div className="app-intro" aria-hidden="true">
+          <div className="app-intro-stage">
+            <span className="app-intro-streak" />
+            <span className="app-intro-streak" />
+            <span className="app-intro-streak" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="app-intro-runner" src="/splash/runner.png" alt="" />
+          </div>
+        </div>
         <DeferredChrome />
       </body>
     </html>
