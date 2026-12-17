@@ -68,7 +68,10 @@ export default function GoogleButton({
     const { data, error } = await sb.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+        // iOS app: the callback page may load inside the Safari sheet
+        // instead of reopening the app (see /auth/callback), so tell it
+        // to hand the code back through sportonica://.
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}${Capacitor.getPlatform() === "ios" ? "&app=ios" : ""}`,
         // Left to itself, supabase-js navigates this page to Google straight
         // away — in the app that leaves the WebView and opens full Chrome
         // before the code below gets a say. We open it ourselves instead.
