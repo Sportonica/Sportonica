@@ -19,6 +19,12 @@ export async function blockUser(userId: string): Promise<void | ActionError> {
   if (!user) return actionError("UNAUTHORIZED");
   const { error } = await sb.rpc("block_user", { p_user_id: userId });
   if (error) return dbActionError(error);
+  // A block also lands in the moderation queue, so we hear about abusive
+  // users even when nobody files a report (App Store 1.2). Best effort.
+  await sb.from("reports").insert({
+    reporter_id: user.id, target_type: "user", target_id: userId,
+    reason: "Blocked by a user", details: null,
+  });
   revalidatePath("/friends");
   revalidatePath("/messages");
   revalidatePath("/profile/privacy");

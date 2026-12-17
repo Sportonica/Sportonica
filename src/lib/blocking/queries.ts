@@ -50,3 +50,13 @@ export async function listBlockedUsers(): Promise<BlockedProfile[]> {
     })
     .filter((p): p is BlockedProfile => p !== null);
 }
+
+/** Ids of everyone the current user has blocked: their posts are hidden
+ *  from this user (App Store 1.2: blocking removes the content at once). */
+export async function myBlockedIds(): Promise<string[]> {
+  const sb = await createClient();
+  const user = await getUser();
+  if (!user) return [];
+  const { data } = await sb.from("blocked_users").select("blocked_id").eq("blocker_id", user.id);
+  return (data ?? []).map((r) => r.blocked_id as string);
+}

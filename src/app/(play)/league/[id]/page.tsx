@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Users, MapPin, Calendar } from "lucide-react";
+import { myBlockedIds } from "@/lib/blocking/queries";
 import { getSquad, getSquadMembers, myMemberships, getSquadMessages, getSquadPolls, myPendingInvite } from "@/lib/squads/queries";
 import { createClient } from "@/lib/supabase/server";
 import SquadJoinButton from "./SquadJoinButton";
@@ -24,8 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function SquadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [squad, members, memberships, messages, polls, inviteId] = await Promise.all([
-    getSquad(id), getSquadMembers(id), myMemberships(), getSquadMessages(id), getSquadPolls(id), myPendingInvite(id),
+  const [squad, members, memberships, messages, polls, inviteId, blockedIds] = await Promise.all([
+    getSquad(id), getSquadMembers(id), myMemberships(), getSquadMessages(id), getSquadPolls(id), myPendingInvite(id), myBlockedIds(),
   ]);
   if (!squad) notFound();
 
@@ -88,6 +89,7 @@ export default async function SquadPage({ params }: { params: Promise<{ id: stri
           initialMessages={messages}
           isMember={isIn}
           meId={user?.id ?? null}
+          blockedIds={blockedIds}
         />
 
         <SquadPolls squadId={squad.id} polls={polls} isMember={isIn} meId={user?.id ?? null} />
