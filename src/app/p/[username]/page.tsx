@@ -120,7 +120,7 @@ export default async function PublicProfile({ params }: { params: Promise<{ user
         </div>
 
         {!isOwnProfile && (
-          <div style={{ display: "flex", gap: 14, marginTop: -6, marginBottom: 6 }}>
+          <div className="pf-mod" style={{ display: "flex", gap: 14, marginTop: -6, marginBottom: 6 }}>
             <BlockButton profileId={profile.id} initialBlocked={blocked} name={name} />
             <ReportButton targetType="user" targetId={profile.id} label="Report" />
           </div>
