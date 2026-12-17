@@ -5,9 +5,15 @@ import { Download, X, Share } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 
 // Android visitors get the real app from Google Play instead of a
-// home-screen shortcut. iOS has no App Store build yet, so Safari keeps
-// the "Add to Home Screen" instruction.
+// home-screen shortcut. iPhone visitors get the App Store link once
+// NEXT_PUBLIC_APP_STORE_URL is set in Vercel (after App Review approves
+// the app); until then Safari keeps the "Add to Home Screen" instruction.
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.sportonica.app";
+const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || "";
+
+// Never on sign-in pages: those can open inside the iOS app's Safari
+// sign-in sheet, where an install banner makes no sense.
+const QUIET_PATHS = ["/login", "/signup", "/auth", "/forgot-password", "/reset-password", "/consent", "/welcome"];
 
 // A new key, so people who closed the old "add to home screen" banner
 // still see the Play Store one once.
@@ -26,6 +32,7 @@ function isSnoozed() {
 export default function PWARegister() {
   const [showPlay, setShowPlay] = useState(false);
   const [showIOS, setShowIOS] = useState(false);
+  const [showAppStore, setShowAppStore] = useState(false);
   const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
@@ -58,6 +65,7 @@ export default function PWARegister() {
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (standalone || isSnoozed()) return;
+    if (QUIET_PATHS.some((p) => window.location.pathname.startsWith(p))) return;
 
     // 2. Never offer the website as an installable app — on Android the
     // Play Store app replaces it. Swallowing the event stops Chrome's own
@@ -75,8 +83,11 @@ export default function PWARegister() {
     if (isAndroid) {
       // 3. Android: point to the Play Store listing.
       t = setTimeout(() => { setShowPlay(true); setHidden(false); }, 6000);
+    } else if (isIOS && APP_STORE_URL) {
+      // 4. iPhone with the App Store app live: point to it.
+      t = setTimeout(() => { setShowAppStore(true); setHidden(false); }, 6000);
     } else if (isIOS && isSafari) {
-      // 4. iOS has no app yet — Safari needs a manual instruction.
+      // 5. No App Store link yet: Safari needs a manual instruction.
       t = setTimeout(() => { setShowIOS(true); setHidden(false); }, 12000);
     }
 
@@ -89,7 +100,7 @@ export default function PWARegister() {
     localStorage.setItem(DISMISS_KEY, String(Date.now()));
   }
 
-  if (hidden || (!showPlay && !showIOS)) return null;
+  if (hidden || (!showPlay && !showIOS && !showAppStore)) return null;
 
   return (
     <div className="pwa-bar">
@@ -103,12 +114,17 @@ export default function PWARegister() {
             then <b style={{ opacity: .9 }}>Add to Home Screen</b>
           </small>
         ) : (
-          <small>Free on Google Play. Faster, with match alerts.</small>
+          <small>{showAppStore ? "Free on the App Store." : "Free on Google Play."} Faster, with match alerts.</small>
         )}
       </div>
       {showPlay && (
         <a className="pwa-go" href={PLAY_URL} target="_blank" rel="noopener" onClick={dismiss}>
           <Download size={14} /> Google Play
+        </a>
+      )}
+      {showAppStore && (
+        <a className="pwa-go" href={APP_STORE_URL} target="_blank" rel="noopener" onClick={dismiss}>
+          <Download size={14} /> App Store
         </a>
       )}
       <button className="pwa-x" onClick={dismiss} aria-label="Dismiss"><X size={16} /></button>
