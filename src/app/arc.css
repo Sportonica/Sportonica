@@ -455,7 +455,7 @@ html.capacitor-native.look-arc .pfa-stats span { color: var(--arc-mute) !importa
 html.capacitor-native.look-arc .pfa-list { margin-top: 60px !important; }
 html.capacitor-native.look-arc .pfa-list,
 html.capacitor-native.look-arc .pf-hub-list { border: 0 !important; border-radius: 24px !important; }
-html.capacitor-native.look-arc .pf-hub-row { min-height: 58px; padding: 0 16px !important; gap: 14px !important; border-bottom-color: #F0EBE1 !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pf-hub-row { min-height: 58px; padding: 12px 16px !important; gap: 14px !important; border-bottom-color: #F0EBE1 !important; color: var(--arc-ink) !important; }
 html.capacitor-native.look-arc .pf-hub-row-icon {
   width: 38px !important; height: 38px !important; border-radius: 19px !important;
   background: var(--arc-tint) !important; color: var(--arc-green) !important;
@@ -1460,7 +1460,7 @@ html.capacitor-native.look-arc .pf-game-v { font-family: var(--arc-display); fon
 html.capacitor-native.look-arc .pf-empty { border: 0 !important; background: #fff !important; border-radius: 22px !important; color: var(--arc-mute) !important; }
 html.capacitor-native.look-arc .pf-hub-name { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; text-transform: none !important; color: var(--arc-ink) !important; }
 html.capacitor-native.look-arc .pf-lede { color: var(--arc-mute) !important; }
-html.capacitor-native.look-arc .pf-hub-tag { border: 0 !important; border-radius: 12px !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .pf-hub-tag { border: 0 !important; border-radius: 12px !important; padding: 8px 12px !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
 html.capacitor-native.look-arc .pf-back {
   padding: 0 16px 0 12px; border-radius: 22px; background: #fff; color: var(--arc-ink) !important; font-weight: 600; text-decoration: none; gap: 6px;
 }
