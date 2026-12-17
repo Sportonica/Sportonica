@@ -45,6 +45,12 @@ export default function AppleButton({
       provider: "apple",
       options: {
         redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+        // Without this supabase-js navigates the page to Apple at once.
+        // In the iOS app that is a navigation off sportonica.com, which
+        // Capacitor hands to Safari: App Review rejected 1.0 for exactly
+        // that (Guideline 4). We open it ourselves below, in the in-app
+        // Safari sheet.
+        skipBrowserRedirect: true,
       },
     });
     if (error) { setErr(error.message); setPending(false); return; }
