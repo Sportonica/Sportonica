@@ -6,7 +6,7 @@ import { getGame, getGamePlayers, getMyGamePlayerStatus, getSimilarPublishedGame
 import { createClient } from "@/lib/supabase/server";
 import { availablePlayerSpots } from "@/lib/playTogether/types";
 import { sportColor, normalizeSport } from "@/lib/sports";
-import { SKILL_LEVEL_LABEL } from "@/components/playTogether/SkillLevelPicker";
+import { SKILL_LEVEL_LABEL } from "@/lib/playTogether/skillLevels";
 import ShareGameButton from "@/components/playTogether/ShareGameButton";
 import PlayTogetherJoinPanel from "./PlayTogetherJoinPanel";
 

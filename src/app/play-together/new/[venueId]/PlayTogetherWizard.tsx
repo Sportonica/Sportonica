@@ -12,7 +12,8 @@ import SlotPicker from "../../../(play)/create/[id]/SlotPicker";
 import WeekStrip from "../../../(play)/create/[id]/WeekStrip";
 import type { Court, CourtHours } from "@/lib/admin/types";
 import type { SkillLevel } from "@/lib/playTogether/types";
-import SkillLevelPicker, { SKILL_LEVEL_LABEL } from "@/components/playTogether/SkillLevelPicker";
+import SkillLevelPicker from "@/components/playTogether/SkillLevelPicker";
+import { SKILL_LEVEL_LABEL } from "@/lib/playTogether/skillLevels";
 import { useHardwareBack } from "@/lib/capacitor/hardwareBack";
 
 const KTM_TZ = "Asia/Kathmandu";

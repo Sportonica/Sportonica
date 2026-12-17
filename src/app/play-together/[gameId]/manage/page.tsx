@@ -8,7 +8,7 @@ import {
 } from "@/lib/playTogether/queries";
 import { createClient } from "@/lib/supabase/server";
 import { availablePlayerSpots } from "@/lib/playTogether/types";
-import { SKILL_LEVEL_LABEL } from "@/components/playTogether/SkillLevelPicker";
+import { SKILL_LEVEL_LABEL } from "@/lib/playTogether/skillLevels";
 import ShareGameButton from "@/components/playTogether/ShareGameButton";
 import PlayTogetherManageClient from "./PlayTogetherManageClient";
 
@@ -63,12 +63,12 @@ export default async function ManagePlayTogetherGamePage({ params }: { params: P
             {game.status === "published" ? "Confirmed" : game.status === "awaiting_payment" ? "Awaiting payment" : "Cancelled"}
           </span>
           <h3 style={{ fontSize: 24 }}>{game.sport}{game.game_format ? ` · ${game.game_format}` : ""}</h3>
-          <p className="hint">
-            <MapPin size={13} style={{ verticalAlign: -2, marginRight: 4 }} />
+          <p className="hint" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <MapPin size={13} style={{ flexShrink: 0 }} />
             {game.venues?.name ?? "Venue"} · {game.courts?.name ?? ""}
           </p>
-          <p className="hint">
-            <Clock size={13} style={{ verticalAlign: -2, marginRight: 4 }} />
+          <p className="hint" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <Clock size={13} style={{ flexShrink: 0 }} />
             {dateLine}, {fmt(start)}–{fmt(end)}
           </p>
 
