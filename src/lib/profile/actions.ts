@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { actionError, type ActionError, dbActionError } from "@/lib/actionError";
+import { hasObjectionable, OBJECTIONABLE_MESSAGE } from "@/lib/moderation/filter";
 import { isValidLocalPhone, normalizePhone, PHONE_ERROR } from "@/lib/validation/identity";
 import { smsEnabled } from "@/lib/phone/sms";
 import { isRealImage } from "@/lib/security/imageBytes";
@@ -71,6 +72,9 @@ export async function updateProfile(patch: {
     }
   }
   if (Object.keys(clean).length === 0) return actionError("Nothing to update.");
+  if (hasObjectionable([clean.full_name, clean.bio, clean.city].filter((v) => typeof v === "string").join(" "))) {
+    return actionError(OBJECTIONABLE_MESSAGE);
+  }
 
   const { error } = await sb.from("profiles").update(clean).eq("id", user.id);
   if (error) {
@@ -95,6 +99,7 @@ export async function claimUsername(raw: string): Promise<string | ActionError> 
   }
   const reserved = ["admin", "api", "login", "signup", "discover", "create", "league", "profile", "p", "settings"];
   if (reserved.includes(username)) return actionError("That name is reserved. Try another.");
+  if (hasObjectionable(username.replace(/-/g, " ")) || hasObjectionable(username)) return actionError(OBJECTIONABLE_MESSAGE);
 
   const { data: taken } = await sb
     .from("profiles").select("id").ilike("username", username).neq("id", user.id).maybeSingle();

@@ -6,6 +6,7 @@ import { Send, ShieldCheck, ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { sendEncryptedMessage, markConversationRead } from "@/lib/dm/actions";
 import { isActionError } from "@/lib/actionError";
+import { hasObjectionable, OBJECTIONABLE_MESSAGE } from "@/lib/moderation/filter";
 import { getOrCreateKeyPair } from "@/lib/crypto/keyStore";
 import { deriveConversationKey, encryptText, decryptText } from "@/lib/crypto/e2e";
 import type { EncryptedMessage } from "@/lib/dm/queries";
@@ -103,6 +104,8 @@ export default function DMThread({
     const body = text.trim();
     const key = aesKeyRef.current;
     if (!body || !key || blocked) return;
+    // Encrypted end to end, so the server can't check it: filter here.
+    if (hasObjectionable(body)) { setSendError(OBJECTIONABLE_MESSAGE); return; }
     setText("");
     setSendError(null);
     startTransition(async () => {

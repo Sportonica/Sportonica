@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { actionError, type ActionError, dbActionError } from "@/lib/actionError";
+import { hasObjectionable, OBJECTIONABLE_MESSAGE } from "@/lib/moderation/filter";
 
 async function requireUser() {
   const sb = await createClient();
@@ -36,6 +37,7 @@ export async function createPoll(input: {
   const clean = input.options.map((o) => o.trim()).filter(Boolean);
   if (!input.question.trim()) return actionError("Add a question.");
   if (clean.length < 2) return actionError("Add at least two options.");
+  if (hasObjectionable([input.question, ...clean].join(" "))) return actionError(OBJECTIONABLE_MESSAGE);
 
   const { data: poll, error } = await sb.from("squad_polls").insert({
     squad_id: input.squadId,

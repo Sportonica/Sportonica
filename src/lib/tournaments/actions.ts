@@ -4,6 +4,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { actionError, isActionError, type ActionError, dbActionError } from "@/lib/actionError";
+import { hasObjectionable, OBJECTIONABLE_MESSAGE } from "@/lib/moderation/filter";
 import { friendlyTournamentError } from "./types";
 import { bookingLabel, friendlyPaymentError, type Payment } from "@/lib/payments/types";
 import { notifyPaymentReviewed } from "@/lib/mail/notify";
@@ -617,6 +618,7 @@ export async function registerTeam(
 ): Promise<TournamentTeam | ActionError> {
   const { sb, user } = await requireUser();
   if (!user) return actionError("UNAUTHORIZED");
+  if (hasObjectionable([name, details.clubName].join(" "))) return actionError(OBJECTIONABLE_MESSAGE);
   const { data, error } = await sb.rpc("register_team", {
     p_tournament_id: tournamentId, p_name: name, p_ack_terms: ackTerms,
     p_manager_name: managerName, p_manager_phone: managerPhone,
@@ -843,6 +845,7 @@ export async function createWalkinTeam(
 ): Promise<TournamentTeam | ActionError> {
   const { sb, user } = await requireUser();
   if (!user) return actionError("UNAUTHORIZED");
+  if (hasObjectionable(teamName)) return actionError(OBJECTIONABLE_MESSAGE);
   const { data, error } = await sb.rpc("create_walkin_team", {
     p_tournament_id: tournamentId,
     p_team_name: teamName,
