@@ -52,13 +52,20 @@ export default function CapacitorBridge() {
     // initialScale for everyone (web needs pinch-zoom for accessibility —
     // WCAG 1.4.4 — so it can't be disabled there); overwrite the rendered
     // <meta name="viewport"> tag's content here, native-only, once mounted.
-    const viewportMeta = document.querySelector('meta[name="viewport"]');
-    if (viewportMeta) {
-      viewportMeta.setAttribute(
-        "content",
-        "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-      );
-    }
+    // Next re-renders the head on client navigation and can put the web
+    // viewport back, after which iOS zooms in on any input under 16px
+    // (the Players search did) and the page stays zoomed and cut off.
+    // Re-apply it whenever the head changes.
+    const NATIVE_VIEWPORT =
+      "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+    const lockViewport = () => {
+      document.querySelectorAll('meta[name="viewport"]').forEach((m) => {
+        if (m.getAttribute("content") !== NATIVE_VIEWPORT) m.setAttribute("content", NATIVE_VIEWPORT);
+      });
+    };
+    lockViewport();
+    const headObserver = new MutationObserver(lockViewport);
+    headObserver.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
 
     // launchAutoHide is off (capacitor.config.ts) specifically so this
     // fires once this component — meaning the remote page — has actually
@@ -92,7 +99,14 @@ export default function CapacitorBridge() {
       Browser.close().catch(() => {});
       try {
         const url = new URL(event.url);
-        router.push(`${url.pathname}${url.search}${url.hash}`);
+        const path = `${url.pathname}${url.search}${url.hash}`;
+        // /auth/callback is a route handler that sets the session cookie
+        // and redirects. A client-side router.push lands on the router's
+        // cached, signed-out render of the destination, so the app looked
+        // signed out until it was reopened. A full load renders the
+        // destination with the new session.
+        if (url.pathname.startsWith("/auth/")) window.location.assign(path);
+        else router.push(path);
       } catch {
         // Not a URL we can parse into an in-app route — ignore rather
         // than crash the listener.
@@ -111,6 +125,7 @@ export default function CapacitorBridge() {
     });
 
     return () => {
+      headObserver.disconnect();
       urlSub.then((s) => s.remove());
       backSub.then((s) => s.remove());
       resumeSub.then((s) => s.remove());
