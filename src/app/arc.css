@@ -1836,3 +1836,42 @@ html.capacitor-native.look-arc .ev-card > div[style*="uppercase"] {
 }
 /* the crumb can carry a venue name: capitalise words rather than lowercasing a name */
 html.capacitor-native.look-arc .adm-topbar-crumb { text-transform: capitalize !important; }
+
+/* ── Status bar cover (all pages, in the app) ──
+   The top bar scrolls away with the page, and nothing sat behind the
+   iPhone's clock/battery, so page content showed through under them. */
+html.capacitor-native.look-arc body::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 450;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--arc-cream);
+  pointer-events: none;
+}
+
+/* ── Player card (/p/username) on phones ──
+   Avatar sat under the name like a stray tile, the four buttons wrapped
+   into mismatched sizes with Block/Report jammed against them, the gaps
+   between blocks were desktop-sized, and the empty "Recent games" text
+   touched its card's edge. */
+@media (max-width: 780px) {
+  html.capacitor-native.look-arc .pf-hero { flex-direction: column-reverse !important; gap: 12px !important; }
+  html.capacitor-native.look-arc .pf-avatar { width: 64px !important; height: 64px !important; font-size: 26px !important; border-radius: 20px !important; }
+  html.capacitor-native.look-arc .pf-eyebrow { margin-bottom: 10px !important; }
+  html.capacitor-native.look-arc .pf-meta { margin-top: 6px !important; }
+  html.capacitor-native.look-arc .pf-actions {
+    display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; margin: 20px 0 0 !important;
+  }
+  html.capacitor-native.look-arc .pf-actions > div { display: flex; gap: 8px; }
+  html.capacitor-native.look-arc .pf-actions .pf-btn,
+  html.capacitor-native.look-arc .pf-actions .frb-btn {
+    width: 100%; height: 48px; min-height: 48px; margin: 0 !important; padding: 0 12px !important;
+    display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 24px !important; border: 0 !important; box-sizing: border-box;
+    font-size: 15px !important; font-weight: 700 !important; white-space: nowrap; line-height: 1;
+  }
+  html.capacitor-native.look-arc .pf-actions .frb-btn:not(.ghost) { background: var(--arc-green) !important; color: #fff !important; }
+  html.capacitor-native.look-arc .pf-actions .frb-btn.ghost { background: #fff !important; color: var(--arc-ink) !important; }
+  html.capacitor-native.look-arc .pf-mod { margin: 14px 0 0 !important; gap: 22px !important; }
+  html.capacitor-native.look-arc .pf-stats { margin-top: 24px !important; }
+  html.capacitor-native.look-arc .pf-sec { margin-top: 32px !important; }
+  html.capacitor-native.look-arc .pf-empty { padding: 20px !important; }
+}
