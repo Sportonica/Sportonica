@@ -943,7 +943,7 @@ function GameDetail({ h, tournamentId, names }: { h: MatchHighlight; tournamentI
         </div>
       ) : null}
       {/* the link opens the scorecard; tapping anywhere else closes the detail again */}
-      <Link className="ev2-game-link" href={`/tournaments/${tournamentId}/live/${h.contestId}`} onClick={(e) => e.stopPropagation()}>{h.sport === "cricket" ? "Scorecard" : "Box score"} ›</Link>
+      <Link className="ev2-game-link" href={`/tournaments/${tournamentId}/live/${h.contestId}`} onClick={(e) => e.stopPropagation()}>{h.sport === "cricket" ? "Scorecard" : h.sport === "futsal" ? "Match centre" : "Box score"} ›</Link>
     </div>
   );
 }
