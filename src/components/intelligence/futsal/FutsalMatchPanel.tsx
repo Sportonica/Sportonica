@@ -57,7 +57,7 @@ export default function FutsalMatchPanel({ contest }: { contest: ContestView }) 
             </ul>
           ))}
         </div>
-        {s.period >= 1 ? (
+        {live && s.period >= 1 ? (
           <div className="fs-fouls-row">
             {SIDES.map((x) => {
               const f = teamFouls(s, x);

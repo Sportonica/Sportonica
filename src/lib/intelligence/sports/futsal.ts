@@ -477,7 +477,7 @@ function scorersLine(s: FutsalState, ctx: MatchContext, side: Side): string | nu
   const goals = s.goals.filter((g) => g.side === side);
   if (!goals.length) return null;
   const parts = goals.map((g) => {
-    const who = g.player ? playerName(ctx, g.player) : "Unknown";
+    const who = g.player ? playerName(ctx, g.player) : "Goal";
     const tag = g.kind === "own_goal" ? " og" : g.kind === "penalty" ? " pen" : g.kind === "ten_metre" ? " 10m" : "";
     return `${who} ${g.minute}'${tag}`;
   });
