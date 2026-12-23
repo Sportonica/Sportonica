@@ -1574,6 +1574,8 @@ export async function basketballScoringModes(tournamentId: string): Promise<Reco
   const out: Record<string, { contestId: string; mode: "box" | "live" }> = {};
   for (const c of contests) {
     if (!c.matchId) continue;
+    // futsal: opening the live scorer decides nothing until the match is started there, so the final score can still be typed in
+    if (c.sport === "futsal" && c.lastSeq === 0) continue;
     const st = c.state as BasketballState | null;
     const entered = c.sport === "volleyball" ? (c.state as VolleyballState | null)?.manual === true : !!st && isBoxScore(st);
     out[c.matchId] = { contestId: c.id, mode: entered ? "box" : "live" };

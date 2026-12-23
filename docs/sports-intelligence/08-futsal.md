@@ -42,4 +42,4 @@ Corrections are the core's: an edit replaces the event in its place, a delete re
 - While live, the fixture row's score is mirrored on every event (home rail, fixtures, bracket).
 - On completion `record_match_result()` gets the score after the two halves, the score after extra time (cumulative, as "aet" is written) and the shoot-out, so brackets and standings behave as for a typed score.
 - Each player's goals, assists and cards are written with `record_match_player_stats()`, so the goals leaderboard, player cards, fines and the scorers under a result read them unchanged. Player of the match is kept as the organiser picked it in the fixture's Player stats form. A player whose figures a correction removed is written back to zero.
-- Matches not scored live keep the Fixtures tab's final-score entry and Player stats form.
+- Matches not scored live keep the Fixtures tab's final-score entry and Player stats form. Opening the live scorer does not take those away; starting the match there does.

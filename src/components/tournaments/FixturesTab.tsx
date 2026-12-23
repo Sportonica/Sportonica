@@ -1583,7 +1583,7 @@ function MatchRow({ match, teams, matches, teamName, sportKind, liveScoringHref,
             {!done && futsal ? (
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <button className="tc-btn primary" disabled={pending} style={{ padding: "8px 14px", fontSize: 12.5 }} onClick={onOpenScorer}>Score live</button>
-                <span className="tc-dim" style={{ fontSize: 11 }}>goals, cards, line-ups and the clock, live on the match centre. Or enter the final score below.</span>
+                <span className="tc-dim" style={{ fontSize: 11 }}>Live: goals, cards and the clock as they happen. Manual: enter the final score below.</span>
               </div>
             ) : !done && liveScoringHref ? (
               <Link className="tc-btn primary" href={liveScoringHref} style={{ padding: "6px 10px", fontSize: 11.5, textDecoration: "none" }}>
