@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { QUIZ } from "@/lib/quiz/quiz";
+import { redirect } from "next/navigation";
+import { QUIZ, QUIZ_ENABLED } from "@/lib/quiz/quiz";
 import QuizClient from "./QuizClient";
 import "./quiz.css";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 // Playing on your own phone needs an account; at the stall, a platform admin
 // can still play anyone through host mode (/platform/quiz/host).
 export default async function QuizPage() {
+  if (!QUIZ_ENABLED) redirect("/");
   const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   const signedIn = !!user && !user.is_anonymous;

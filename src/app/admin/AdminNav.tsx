@@ -44,7 +44,7 @@ export default function AdminNav() {
         <Link href="/admin" className="adm-mobilebar-brand" style={{ textDecoration: "none", color: "inherit" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/mark.png" alt="" className="adm-brand-mark" />
-          <span>Sportonica</span>
+          <span className="brand-wordmark">Sportonica</span>
         </Link>
       </div>
 

@@ -3,21 +3,13 @@
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import {
   MapPin, Clock, Zap, CircleDot,
   Trophy, Activity, Wind, Target, Waves, ShieldCheck, Wallet,
-  ChevronRight, X,
-  Loader2, AlertCircle,
-} from "lucide-react";
-import NepalMap from "@/components/NepalMap";
+  ChevronRight,
+  Loader2, AlertCircle, Map as MapIcon, Search, Check } from "lucide-react";
 import { useCity, inCity } from "@/lib/city";
-// Leaflet only actually renders once someone taps "See map" *and* drills
-// into a province — loading it eagerly meant every visit to this page (the
-// app's main landing page) paid for Leaflet's JS whether they ever touched
-// the map or not.
-const SportonicaMap = dynamic(() => import("@/components/SportonicaMap"), { ssr: false });
 import { useEvents, type EventRow } from "@/lib/hooks/useEvents";
 import { usePlayTogetherEvents } from "@/lib/hooks/usePlayTogetherEvents";
 import { useSingleEventTournaments } from "@/lib/hooks/useSingleEventTournaments";
@@ -26,6 +18,8 @@ import { kmBetween } from "./DiscoverFilters";
 import PlayFilters from "./PlayFilters";
 import { SPORT_NAMES, sportColor, normalizeSport } from "@/lib/sports";
 import DateStrip from "@/components/shared/DateStrip";
+import LocationPicker from "@/components/shared/LocationPicker";
+import NotificationBell from "@/components/NotificationBell";
 import { NO_FILTERS, type PlayQuery, formatOf, nearTime, inFeeBand, DISTANCES } from "@/lib/playFilters";
 
 
@@ -69,8 +63,6 @@ function DiscoverInner() {
   const searchParams = useSearchParams();
   const sportParam = searchParams.get("sport");
   const [activeSport, setActiveSport] = useState(sportParam ?? "All sports");
-  const [showFlash, setShowFlash] = useState(false);
-  const [flashEvent, setFlashEvent] = useState<EventRow | null>(null);
   const [pq, setPq] = useState<PlayQuery>(NO_FILTERS);
   const [day, setDay] = useState(() =>
     new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" })
@@ -79,8 +71,8 @@ function DiscoverInner() {
   const { city, area } = useCity();
   const [sortBy, setSortBy] = useState<"soonest" | "nearest" | "cheapest" | "filling">("soonest");
   const [pageSize, setPageSize] = useState(12);
-  const [drill, setDrill] = useState<{ name: string; center: [number, number] } | null>(null);
-  const [showMap, setShowMap] = useState(false);
+  // App only: the search box under the title (games by name, venue or sport).
+  const [search, setSearch] = useState("");
 
   const sportFilter = activeSport === "All sports" ? undefined : activeSport;
   const { events: bookedEvents, loading, error, reload } = useEvents({ sport: sportFilter, limit: 50 });
@@ -98,6 +90,9 @@ function DiscoverInner() {
     // The day slider is the only date control on this page.
     const evDay = new Date(ev.event_date).toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" });
     if (evDay !== day) return false;
+
+    const t = search.trim().toLowerCase();
+    if (t && ![ev.title, ev.venue, ev.sport].some((v) => (v ?? "").toLowerCase().includes(t))) return false;
 
     // Follow the city chosen in the header — no second question.
     if (!inCity(ev.venue_lat, ev.venue_lng, city, area)) return false;
@@ -137,14 +132,6 @@ function DiscoverInner() {
   // Reset paging whenever the filter/sort/sport changes.
   useEffect(() => { setPageSize(12); }, [pq, sortBy, activeSport, day]);
 
-  useEffect(() => {
-    const f = events.find((e) => e.flash);
-    if (f) {
-      setFlashEvent(f);
-      setShowFlash(true);
-    }
-  }, [events]);
-
   const eventHref = (ev: EventRow) =>
     ev.event_type === "play_together" ? `/play-together/${ev.id}` : ev.is_tournament ? `/tournaments/${ev.id}` : `/game/${ev.id}`;
 
@@ -169,13 +156,28 @@ function DiscoverInner() {
           exactly what happened here. CSS animations run independent of
           React, so the text is guaranteed to end up visible either way. */}
       <header className="disc-hero">
-        <h1 className="disc-title disc-fade">Join the <em>game</em></h1>
+        <h1 className="disc-title disc-fade"><span className="web-only">Join the <em>game</em></span><span className="app-only">Join a game</span></h1>
+        {/* App only: the area picker under the title, as on Book. */}
+        <div className="app-only mz-app-loc"><LocationPicker /></div>
+        {/* App only: bell and map beside the title (no top header here in the app). */}
+        <div className="app-only app-head-act">
+          <NotificationBell inline />
+          <button className="app-head-btn" aria-label="Games near you"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-nearby", { detail: { tab: "games" } }))}>
+            <MapIcon size={19} />
+          </button>
+        </div>
         <p className="disc-sub disc-fade">Choose your fav sport & join in.</p>
         {user && (
           <Link href="/my-games" className="disc-manage-link disc-fade">
             Manage your games <ChevronRight size={13} />
           </Link>
         )}
+        {/* App only: search sits in the green top, above the days card. */}
+        <label className="app-only app-search-box disc-app-search">
+          <Search size={17} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search games or venues" aria-label="Search games or venues" />
+        </label>
       </header>
 
       <section className="disc-section">
@@ -257,6 +259,11 @@ function DiscoverInner() {
                     onClick={() => router.push(eventHref(ev))}
                     style={{ cursor: "pointer" }}
                   >
+                    {/* Arc look: a ring that fills as players join; a tick when full. */}
+                    <span className="arc-only arc-ring" style={{ ["--p" as string]: Math.min(100, pct) }}
+                      aria-label={isFull ? "Full" : `${ev.slots_remaining} ${ev.slots_remaining === 1 ? "spot" : "spots"} left`}>
+                      {isFull ? <Check size={20} strokeWidth={2.6} /> : <><b>{ev.slots_remaining}</b><small>left</small></>}
+                    </span>
                     <div className="disc-card-top">
                       <span className="disc-sport-badge" style={{ color }}>
                         {getSportIcon(ev.sport)}
@@ -391,101 +398,7 @@ function DiscoverInner() {
           </div>
         </div>
 
-        {/* ── Map — full-width landscape strip below the games ── */}
-      <div className="disc-mapsection">
-  <div className="disc-mapsection-head">
-    <h2 className="disc-mapsection-h">
-      {drill ? `Venues in ${drill.name}` : "Games on the map"}
-    </h2>
-    <button
-      className="disc-map-toggle"
-      onClick={() => setShowMap((v) => !v)}
-    >
-      {showMap ? "Hide map" : "See map"}
-    </button>
-  </div>
-
-  {showMap && (
-    <>
-      {!drill && (
-        <p style={{ fontSize: 13, color: "var(--muted, rgba(242,237,230,0.6))", margin: "-8px 0 16px" }}>
-          Tap a province to see its venues on the map.
-        </p>
-      )}
-      <div className="disc-map disc-map-wide">
-        {!drill ? (
-          <NepalMap
-            accent="#006241"
-            points={visible
-              .filter((ev) => ev.venue_lat != null && ev.venue_lng != null)
-              .map((ev) => [ev.venue_lng as number, ev.venue_lat as number])}
-            onProvinceClick={(name, center) => setDrill({ name, center })}
-          />
-        ) : (
-          <div style={{ position: "relative", height: 420 }}>
-            <button
-              className="disc-map-back"
-              onClick={() => setDrill(null)}
-            >
-              <ChevronRight size={14} style={{ transform: "rotate(180deg)" }} /> Back to Nepal
-            </button>
-            <SportonicaMap
-              center={drill.center}
-              zoom={11}
-              height="100%"
-              onPinClick={(id) => router.push(`/game/${id}`)}
-              pins={visible
-                .filter((ev) => ev.venue_lat != null && ev.venue_lng != null)
-                .map((ev) => ({
-                  id: ev.id,
-                  lat: ev.venue_lat as number,
-                  lng: ev.venue_lng as number,
-                  label: ev.title,
-                  sport: ev.sport,
-                  flash: ev.flash,
-                  color: ev.sport_color ?? sportColor(normalizeSport(ev.sport)),
-                }))}
-            />
-          </div>
-        )}
-
-        {showFlash && flashEvent && (
-          <motion.div
-            className="disc-flash-popup"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <button className="disc-flash-close" onClick={() => setShowFlash(false)} aria-label="Close">
-              <X size={16} />
-            </button>
-            <div className="disc-flash-head">
-              <Zap size={16} color="#E85D24" fill="#E85D24" />
-              <span>Flash match</span>
-            </div>
-            <p className="disc-flash-title">{flashEvent.title}</p>
-            <p className="disc-flash-meta">
-              {flashEvent.venue} · {flashEvent.slots_remaining} slots ·{" "}
-              {flashEvent.fee === 0 ? "Free" : `Rs. ${flashEvent.fee}`}
-            </p>
-            <div className="disc-flash-actions">
-              <button onClick={(e) => handleBook(flashEvent, e)} className="disc-flash-join">
-                <Zap size={13} fill="currentColor" />{" "}I&apos;m in
-              </button>
-              <button onClick={() => setShowFlash(false)} className="disc-flash-skip">
-                Skip
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </div>
-    </>
-  )}
-</div>
       </section>
-
-
-
-
 
       <section className="disc-cta">
         <div className="disc-cta-inner">
@@ -806,79 +719,6 @@ const CSS = `
   justify-content: center;
   gap: 4px;
   font-family: 'Inter', sans-serif;
-}
-.disc-map { position: relative; min-height: 280px; }
-.disc-mapsection { margin-top: 40px; }
-.disc-mapsection-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
-.disc-mapsection-h { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--chalk); font-family: 'Inter', sans-serif; margin: 0; }
-.disc-map-toggle { font-size:13px; font-weight:700; padding:9px 18px; border-radius:999px; border:1px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.06); color:var(--chalk); cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:6px; font-family:'Inter',sans-serif; }
-.disc-map-toggle:hover { background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.3); transform:translateY(-1px); }
-[data-theme="paper"] .disc-map-toggle { border-color:rgba(20,23,30,0.15); background:rgba(20,23,30,0.04); }
-.disc-map-wide { height: auto; border-radius: 18px; overflow: hidden; }
-.disc-map-back { position: absolute; top: 14px; left: 14px; z-index: 500; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; padding: 9px 15px; border-radius: 999px; border: none; cursor: pointer; background: rgba(17,19,23,0.9); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
-.disc-map-back:hover { background: #006241; }
-@media (max-width: 760px){ .disc-map-wide { height: auto; } }
-.disc-flash-popup {
-  position: absolute;
-  bottom: 20px;
-  right: 20px;
-  width: min(290px, calc(100% - 40px));
-  padding: 18px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--inkSoft) 95%, transparent);
-  border: 1px solid #E85D24;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-  z-index: 500;
-}
-.disc-flash-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: none;
-  border: none;
-  color: var(--slate);
-  cursor: pointer;
-}
-.disc-flash-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-weight: 800;
-  font-family: 'Inter', sans-serif;
-  color: #E85D24;
-}
-.disc-flash-title { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
-.disc-flash-meta {
-  font-size: 12px;
-  color: color-mix(in srgb, var(--chalk) 60%, transparent);
-  margin: 0 0 14px;
-  line-height: 1.5;
-}
-.disc-flash-actions { display: flex; gap: 8px; }
-.disc-flash-join {
-  flex: 1;
-  background: #E85D24;
-  color: #fff;
-  border: none;
-  padding: 11px;
-  border-radius: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-.disc-flash-skip {
-  flex: 1;
-  background: rgba(255,255,255,0.06);
-  color: var(--slate);
-  border: 1px solid var(--line);
-  padding: 11px;
-  border-radius: 10px;
-  font-weight: 600;
-  cursor: pointer;
 }
 .disc-empty, .disc-error {
   display: flex;

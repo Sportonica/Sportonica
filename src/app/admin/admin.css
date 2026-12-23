@@ -56,8 +56,7 @@
   object-fit: contain;
 }
 .adm-brand-name {
-  font-family: var(--a-disp); font-weight: 800; font-size: 17px;
-  letter-spacing: -0.5px; line-height: 1;
+  font-family: var(--wordmark); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0; font-size: 16px; line-height: 1;
 }
 .adm-brand-sub {
   font-family: var(--a-mono); font-size: 9px; letter-spacing: 0.18em;

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { safeActionError, type ActionError } from "@/lib/actionError";
+import { revokeAppleToken } from "@/lib/auth/appleRevoke";
 
 const SUPPORT_EMAIL = "info@sportonica.com";
 
@@ -48,12 +49,20 @@ export async function deleteMyAccount(): Promise<DeleteAccountResult> {
     /* cookies() is writable in a server action; ignore if the runtime disagrees */
   }
 
+  // Sign in with Apple users: read the saved Apple token now (the row goes
+  // with the account) and revoke it once the delete succeeds.
+  const { data: appleToken } = await sb.rpc("get_my_apple_token");
+  const revokeApple = async () => {
+    if (typeof appleToken === "string" && appleToken) await revokeAppleToken(appleToken);
+  };
+
   // ── Primary: the self-serve RPC (db/delete_own_account.sql). Runs as
   // auth.uid(), clears every referencing table, deletes the auth row. No
   // service-role key needed. ──
   const { error: rpcErr } = await sb.rpc("delete_own_account");
   if (!rpcErr) {
     await bestEffortStorageCleanup(user.id);
+    await revokeApple();
     inFlight.delete(user.id);
     return { ok: true };
   }
@@ -99,6 +108,7 @@ export async function deleteMyAccount(): Promise<DeleteAccountResult> {
     return safeActionErrorResult(error);
   }
 
+  await revokeApple();
   inFlight.delete(user.id);
   return { ok: true };
 }

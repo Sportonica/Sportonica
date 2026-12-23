@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { MapPin, Star, Check, Trophy, Users } from "lucide-react";
+import { MapPin, Star, Check, Trophy, Users, Search } from "lucide-react";
+import NotificationBell from "@/components/NotificationBell";
 import type { TournamentBrowseItem } from "@/lib/play/tournaments";
 import { tournamentPath } from "@/lib/tournaments/types";
 import CardShareButton from "@/components/tournaments/CardShareButton";
@@ -38,11 +39,50 @@ export default function TournamentsClient({ items }: { items: TournamentBrowseIt
     () => Array.from(new Set(items.map((e) => e.sport))).sort(),
     [items]
   );
-  const shown = sport ? items.filter((e) => e.sport === sport) : items;
+  // App only: the search box under the title filters by name or venue.
+  const [q, setQ] = useState("");
+  const t = q.trim().toLowerCase();
+  const shown = items.filter((e) =>
+    (!sport || e.sport === sport) &&
+    (!t || e.title.toLowerCase().includes(t) || e.venue.toLowerCase().includes(t))
+  );
+
+  // Arc look: the organizers' banners lead the page, one at a time.
+  // Live first, then upcoming, then finished ones; those with a banner first.
+  const featured = shown
+    .map((e) => ({
+      e,
+      score: (e.kind === "tournament" && e.live ? 4 : 0)
+        + (e.kind === "tournament" && e.completed ? 0 : 2)
+        + (e.bannerUrl && /^https?:\/\//i.test(e.bannerUrl) ? 1 : 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .map((x) => x.e);
+  const [slide, setSlide] = useState(0);
+  const [findOpen, setFindOpen] = useState(false);
 
   return (
     <div className="play tourn-page">
       <div className="play-wrap">
+        {/* App only: title row (bell, organize) and search, as on Book and Chats. */}
+        <div className="app-only ev-app">
+          <div className="ac-head">
+            <h1>Tournaments</h1>
+            {/* Arc look: search is a round button that opens the search box. */}
+            <button type="button" className={`arc-only ac-btn arc-search-btn${findOpen ? " on" : ""}`}
+              aria-label="Search tournaments" aria-expanded={findOpen} onClick={() => setFindOpen((v) => !v)}>
+              <Search size={19} />
+            </button>
+            <NotificationBell inline />
+            <Link href="/organize" className="ac-btn dark" aria-label="Organize a tournament"><Trophy size={19} /><span className="arc-only">Organize</span></Link>
+          </div>
+          <label className={`app-search-box${findOpen || q ? " arc-open" : ""}`}>
+            <Search size={17} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tournaments or venues" aria-label="Search tournaments or venues" />
+          </label>
+        </div>
+
         <div className="play-hero">
           <h1>Tournaments <em>& Events.</em></h1>
           <p>
@@ -71,10 +111,58 @@ export default function TournamentsClient({ items }: { items: TournamentBrowseIt
           </div>
         )}
 
+        {featured.length > 0 && (
+          <div className="arc-only arc-feat">
+            <div
+              className="arc-feat-rail"
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                setSlide(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+              }}
+            >
+              {featured.map((item) => {
+                const href = item.kind === "tournament" ? tournamentPath(item) : `/game/${item.id}`;
+                const live = item.kind === "tournament" && item.live;
+                const img = item.bannerUrl && /^https?:\/\//i.test(item.bannerUrl) ? item.bannerUrl : null;
+                return (
+                  <Link key={`f-${item.kind}-${item.id}`} href={href} className="arc-feat-card">
+                    <div className="arc-feat-media">
+                      {img ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img className="arc-feat-bg" src={img} alt="" aria-hidden="true" />
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img className="arc-feat-fg" src={img} alt={`${item.title} banner`} />
+                        </>
+                      ) : (
+                        <span className="arc-feat-empty"><Trophy size={34} /></span>
+                      )}
+                      {live && <span className="arc-feat-live"><i />Live now</span>}
+                    </div>
+                    <div className="arc-feat-body">
+                      <div className="arc-feat-txt">
+                        <span className="arc-feat-k">{[item.sport, when(item.when).split(" · ")[0]].join(" · ")}</span>
+                        <b>{item.title}</b>
+                        {item.venue && <small>{item.venue}</small>}
+                      </div>
+                      <span className="arc-feat-go">{live ? "Watch" : item.kind === "event" ? "Join" : item.completed ? "Results" : "Enter team"}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+            {featured.length > 1 && (
+              <div className="arc-feat-dots" aria-hidden="true">
+                {featured.map((x, i) => <i key={`d-${x.id}`} className={i === slide ? "on" : ""} />)}
+              </div>
+            )}
+          </div>
+        )}
+
         {shown.length === 0 ? (
           <div className="play-empty">
             <Trophy size={32} style={{ opacity: 0.4, marginBottom: 12 }} />
-            <h3>{items.length === 0 ? "No tournaments right now" : "No tournaments in that sport"}</h3>
+            <h3>{items.length === 0 ? "No tournaments right now" : t ? "Nothing matches that search" : "No tournaments in that sport"}</h3>
             <p>
               {items.length === 0
                 ? "Once a venue or Sportonica lists one, it'll show up here."

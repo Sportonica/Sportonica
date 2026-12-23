@@ -1,0 +1,1877 @@
+/* ════════════════════════════════════════════════════════════════════
+   Native app only: ARC, the app's look (design canvas, Round 11). The
+   app always carries html.look-arc next to html.capacitor-native (set in
+   layout.tsx before paint). It is drawn over the base app rules in
+   globals.css. Every rule here is scoped to html.capacitor-native.look-arc,
+   so the website never sees any of it.
+
+   The idea: every game is a ball in flight. One rising curve ends every
+   green top and cuts the photos; the "leaf" corner (26/26/26/8) marks
+   the things that matter; Bricolage Grotesque in sentence case, with a
+   soft italic for the human part; white cards on cream, room to breathe.
+   ════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url('/fonts/bricolage-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url('/fonts/bricolage-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Arc-only blocks stay hidden everywhere else (Canopy and the website). */
+.arc-only { display: none !important; }
+html.capacitor-native.look-arc .arc-only { display: revert !important; }
+html.capacitor-native.look-arc span.arc-only,
+html.capacitor-native.look-arc .arc-ring { display: flex !important; }
+
+/* Canopy's headline keeps its last word plain; Arc makes it the italic. */
+.app-canopy-h em { font-style: normal; color: inherit; }
+
+/* ── Tokens ── */
+html.capacitor-native.look-arc {
+  --arc-green: #006241;
+  --arc-deep: #004D33;
+  --arc-mint: #CDE7D8;
+  --arc-soft: #A9D3BE;      /* small text on green */
+  --arc-cream: #F5F0E6;
+  --arc-ink: #15201B;
+  --arc-mute: #66706A;
+  --arc-line: #EFEAE0;
+  --arc-tint: #E3F0E8;
+  --arc-live: #E0582A;
+  --arc-leaf: 26px 26px 26px 8px;
+  --arc-lift: 0 18px 40px -22px rgba(21,32,27,.35);
+  --arc-display: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  /* Canopy's own tokens, re-pointed, so shared rules follow along. */
+  --cn-mint: #CDE7D8;
+  --cn-cream: #F5F0E6;
+  --cn-ink: #15201B;
+  --cn-mute: #66706A;
+  --cn-line: #EFEAE0;
+  --cn-tint: #E3F0E8;
+  --cn-glass: rgba(255,255,255,.11);
+  --cn-overlap: 62px;
+  --bg: #F5F0E6;
+  background: var(--arc-cream);
+}
+html.capacitor-native.look-arc body { background: var(--arc-cream) !important; }
+
+/* ── The arc: the cream curve that ends each green top. A layer under the
+   content, over the green; the next card rides up onto it. ── */
+html.capacitor-native.look-arc .app-canopy::after,
+html.capacitor-native.look-arc .mz-wrap > .ds::after,
+html.capacitor-native.look-arc .disc-section > .ds::after,
+html.capacitor-native.look-arc .tourn-filters::after,
+html.capacitor-native.look-arc .ev-app.arc-end::after,
+html.capacitor-native.look-arc .ac-canopy::after,
+html.capacitor-native.look-arc .pfa::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: -100vmax; right: -100vmax; bottom: -1px; height: 46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V20C120 46 270 48 390 3V46Z' fill='%23F5F0E6'/%3E%3C/svg%3E") center bottom / 100vw 100% no-repeat;
+}
+/* The faint centre-circle lines in the top right of the green. */
+html.capacitor-native.look-arc:has(.app-canopy) .ah::after,
+html.capacitor-native.look-arc .mz-head::after,
+html.capacitor-native.look-arc .disc-hero::after,
+html.capacitor-native.look-arc .ac-canopy .ac-head::after,
+html.capacitor-native.look-arc .pfa-top::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 0;
+  right: -20px; top: -10px; width: 300px; height: 300px; border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.09);
+}
+
+/* ── Type: Bricolage, sentence case, the last word a soft italic. ── */
+html.capacitor-native.look-arc .app-canopy-h,
+html.capacitor-native.look-arc .mz-head h1,
+html.capacitor-native.look-arc .disc-title,
+html.capacitor-native.look-arc .ac-head h1,
+html.capacitor-native.look-arc .pfa-txt h1 {
+  font-family: var(--arc-display) !important; text-transform: none !important;
+  font-weight: 700 !important; letter-spacing: -1px !important; line-height: 1.05 !important;
+  font-size: 32px !important; color: #fff !important;
+}
+html.capacitor-native.look-arc .app-canopy-h { font-size: 40px !important; letter-spacing: -1.4px !important; line-height: 1.02 !important; max-width: 11ch; }
+html.capacitor-native.look-arc .app-canopy-h em,
+html.capacitor-native.look-arc .mz-head h1 em,
+html.capacitor-native.look-arc .disc-title em {
+  font-style: italic !important; font-weight: 500 !important; color: var(--arc-mint) !important;
+}
+html.capacitor-native.look-arc .p-sportbar-title,
+html.capacitor-native.look-arc .rail-t,
+html.capacitor-native.look-arc .pf-sec-t,
+html.capacitor-native.look-arc .ds-big {
+  font-family: var(--arc-display) !important; font-size: 22px !important; font-weight: 700 !important;
+  letter-spacing: -.6px !important; text-transform: none !important; color: var(--arc-ink) !important;
+}
+html.capacitor-native.look-arc .p-sportbar-all,
+html.capacitor-native.look-arc .rail-all { font-size: 14px; font-weight: 600; color: var(--arc-green); }
+
+/* ── Buttons on green: round glass; the page's main action round white. ── */
+html.capacitor-native.look-arc .app-head-btn,
+html.capacitor-native.look-arc .app-head-act .notif-wrap.inline .notif-btn,
+html.capacitor-native.look-arc .ev-app .notif-wrap.inline .notif-btn,
+html.capacitor-native.look-arc .ac-btn,
+html.capacitor-native.look-arc .pfa-btn,
+html.capacitor-native.look-arc:has(.app-canopy) .ah-btn,
+html.capacitor-native.look-arc:has(.app-canopy) .ah .notif-wrap.inline .notif-btn {
+  width: 44px !important; height: 44px !important; border-radius: 22px !important;
+  background: var(--cn-glass) !important; border: 0 !important; color: #fff !important;
+}
+html.capacitor-native.look-arc .ac-btn.dark,
+html.capacitor-native.look-arc .pfa-edit {
+  width: auto !important; padding: 0 16px !important; border-radius: 22px !important;
+  background: #fff !important; color: var(--arc-green) !important; font-weight: 600 !important;
+}
+
+/* Search on green: a white pill, the filter key a round deep green. */
+html.capacitor-native.look-arc .app-search-box { height: 50px !important; border-radius: 25px !important; padding: 0 16px; }
+html.capacitor-native.look-arc .app-search-filter { width: 50px !important; height: 50px !important; border-radius: 25px !important; background: var(--arc-deep) !important; }
+html.capacitor-native.look-arc .app-search-filter.lit { background: #fff !important; }
+
+/* ── Header (Home): round avatar, "Playing near" over the area, round
+   glass buttons. The greeting moves down beside the headline. ── */
+html.capacitor-native.look-arc:has(.app-canopy) .ah { position: relative; overflow: visible; }
+html.capacitor-native.look-arc .ah-av {
+  width: 44px !important; height: 44px !important; border-radius: 22px !important;
+  background: var(--arc-mint) !important; box-shadow: none !important;
+}
+html.capacitor-native.look-arc .ah-hi { display: none !important; }
+html.capacitor-native.look-arc .ah-city::before {
+  content: "Playing near"; display: block; font-size: 12px; font-weight: 500; color: var(--arc-mute);
+}
+html.capacitor-native.look-arc .ah-pick { color: var(--arc-ink) !important; font-size: 15px !important; font-weight: 600 !important; gap: 4px !important; }
+/* Only Home has the green behind the header: white text there. */
+html.capacitor-native.look-arc:has(.app-canopy) .ah-city::before { color: var(--arc-soft); }
+html.capacitor-native.look-arc:has(.app-canopy) .ah-pick { color: #fff !important; }
+html.capacitor-native.look-arc .ah-pick > svg:first-child,
+html.capacitor-native.look-arc .ah-pick em { display: none !important; }
+html.capacitor-native.look-arc .ah-r { gap: 8px !important; }
+
+/* ── Home ── */
+html.capacitor-native.look-arc .app-canopy { padding: 18px 0 92px !important; }
+html.capacitor-native.look-arc .arc-greet { margin: 0 0 6px; font-size: 14px; color: var(--arc-soft); }
+html.capacitor-native.look-arc .app-canopy-search { display: none !important; }
+
+/* The card that rides the curve: photo, what's next, one round action. */
+
+/* The search, as a sentence. */
+.arc-sentence {
+  margin-top: 14px; padding: 16px 18px; background: #fff; border-radius: 22px;
+}
+.arc-sentence-t {
+  margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 19px; line-height: 1.55;
+  letter-spacing: -.2px; color: #15201B;
+}
+.arc-word {
+  position: relative; display: inline-block; padding: 0; border: 0; background: none; font: inherit;
+  color: #006241; font-weight: 600; border-bottom: 1.5px solid #9CCBB2; line-height: 1.25; cursor: pointer;
+}
+.arc-word select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.arc-sentence-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.arc-sentence-f > span { font-size: 13px; color: #66706A; }
+.arc-sentence-go {
+  height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #006241; color: #fff;
+  display: flex; align-items: center; gap: 6px; font: 600 14px Inter, sans-serif; cursor: pointer; flex-shrink: 0;
+}
+
+/* Sports: tall photo cards, the name underneath. */
+html.capacitor-native.look-arc .p-sportchip {
+  width: 118px !important; height: auto !important; overflow: visible !important;
+  border: 0 !important; background: none !important; box-shadow: none !important;
+  display: flex !important; flex-direction: column; text-decoration: none;
+}
+html.capacitor-native.look-arc .p-sportchip:first-child { width: 118px !important; }
+html.capacitor-native.look-arc .p-sportchip-img {
+  position: static !important; width: 118px !important; height: 148px !important;
+  border-radius: var(--arc-leaf); object-fit: cover;
+}
+html.capacitor-native.look-arc .p-sportchip-tint,
+html.capacitor-native.look-arc .p-sportchip-shade { display: none !important; }
+html.capacitor-native.look-arc .p-sportchip-label,
+html.capacitor-native.look-arc .p-sportchip:first-child .p-sportchip-label {
+  position: static !important; margin-top: 8px; color: var(--arc-ink) !important;
+  font-size: 15px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important;
+}
+
+/* Open games on Home. */
+html.capacitor-native.look-arc .app-games { border-radius: 24px !important; }
+html.capacitor-native.look-arc .app-game-time { border-radius: 16px 16px 16px 5px; background: var(--arc-tint); }
+html.capacitor-native.look-arc .app-game-time b { font-family: var(--arc-display); font-weight: 700; }
+html.capacitor-native.look-arc .app-game-spots { border-radius: 20px; padding: 9px 14px; }
+
+/* ── Book: area over the title, search, then the days, all on green. ── */
+html.capacitor-native.look-arc .mz-head > div:first-child { display: flex; flex-direction: column; }
+html.capacitor-native.look-arc .mz-app-loc { order: -1; margin: 0 0 2px !important; font-size: 13px !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .mz-head { padding-bottom: 14px !important; }
+html.capacitor-native.look-arc .bf { padding-bottom: 12px !important; }
+html.capacitor-native.look-arc .mz-wrap > .ds,
+html.capacitor-native.look-arc .disc-section > .ds {
+  position: relative; isolation: isolate; margin-top: 0 !important;
+  background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  padding: 0 0 58px !important;
+}
+html.capacitor-native.look-arc .mz-wrap > .ds::before,
+html.capacitor-native.look-arc .disc-section > .ds::before {
+  content: ""; position: absolute; z-index: -2; pointer-events: none;
+  top: -1px; bottom: 0; left: -100vmax; right: -100vmax; background: var(--arc-green);
+}
+html.capacitor-native.look-arc .ds-head { display: none !important; }
+html.capacitor-native.look-arc .ds-rail { gap: 6px !important; }
+html.capacitor-native.look-arc .ds-day {
+  width: 52px !important; height: 60px !important; border-radius: 18px !important;
+  background: rgba(255,255,255,.1) !important;
+}
+html.capacitor-native.look-arc .ds-dow { color: var(--arc-soft) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .ds-num { color: #fff !important; font-family: var(--arc-display); font-size: 19px !important; font-weight: 700 !important; }
+html.capacitor-native.look-arc .ds-day.on { background: #fff !important; }
+html.capacitor-native.look-arc .ds-day.on .ds-dow,
+html.capacitor-native.look-arc .ds-day.on .ds-num { color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .ds-monthmark { color: var(--arc-soft) !important; }
+
+/* Sport chips under the curve: round, white; the chosen one green. */
+html.capacitor-native.look-arc .app-chips button,
+html.capacitor-native.look-arc .tourn-chip {
+  height: 40px !important; border-radius: 20px !important; padding: 0 15px !important;
+  font-weight: 500 !important; font-size: 14px !important; box-shadow: none !important;
+}
+html.capacitor-native.look-arc .mz-wrap > .app-chips { margin-top: 2px !important; }
+
+/* Ground cards: the photo cut by the curve, then name, address, sports,
+   distance and Book. The same card, in the flow of the page. */
+html.capacitor-native.look-arc .fcard {
+  aspect-ratio: auto !important; background: #fff !important; border-radius: var(--arc-leaf) !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.04) !important; transform: none !important;
+  display: flex !important; flex-direction: column;
+}
+html.capacitor-native.look-arc .fcard-media { position: relative !important; height: 168px !important; flex-shrink: 0; }
+html.capacitor-native.look-arc .fcard-media::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 26px; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 358 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V10C110 26 250 27 358 0V26Z' fill='%23ffffff'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+html.capacitor-native.look-arc .fcard-photo { object-fit: cover !important; transform: none !important; }
+html.capacitor-native.look-arc .fcard-verified {
+  left: 12px; right: auto; top: 12px; background: #fff !important; color: var(--arc-green) !important;
+  border-radius: 14px; padding: 6px 10px; font-weight: 600; backdrop-filter: none;
+}
+html.capacitor-native.look-arc .fcard-offer {
+  left: auto; right: 12px; top: 54px; background: var(--arc-live) !important; color: #fff !important;
+  box-shadow: none !important; border-radius: 14px; font-weight: 600; letter-spacing: 0;
+}
+html.capacitor-native.look-arc .fcard-tab {
+  left: auto !important; right: 12px; top: 12px; bottom: auto !important; width: auto !important; height: 34px !important;
+  padding: 0 12px !important; border-radius: 17px !important; background: rgba(21,32,27,.72) !important; z-index: 4;
+}
+html.capacitor-native.look-arc .fcard-tab::after,
+html.capacitor-native.look-arc .fcard-arrow { display: none !important; }
+html.capacitor-native.look-arc .fcard-price { color: #fff !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+html.capacitor-native.look-arc .fcard-price small { font-size: 12px; }
+html.capacitor-native.look-arc .fcard-panel {
+  position: static !important; height: auto !important; background: #fff !important;
+  border-radius: 0 !important; padding: 6px 16px 16px !important; gap: 14px;
+}
+html.capacitor-native.look-arc .fcard-name {
+  font-family: var(--arc-display) !important; font-size: 20px !important; font-weight: 700 !important;
+  letter-spacing: -.4px !important; color: var(--arc-ink) !important;
+}
+html.capacitor-native.look-arc .fcard-where,
+html.capacitor-native.look-arc .fcard-meta { color: var(--arc-mute) !important; font-size: 13px; }
+html.capacitor-native.look-arc .fcard-sports { opacity: 1 !important; max-height: none !important; }
+html.capacitor-native.look-arc .fcard-sports span {
+  background: var(--arc-tint) !important; color: var(--arc-deep) !important;
+  border-radius: 13px; padding: 5px 10px; font-size: 12px; font-weight: 500;
+}
+html.capacitor-native.look-arc .fcard-actions { justify-content: space-between; flex-direction: row-reverse; }
+html.capacitor-native.look-arc .fcard-book {
+  height: 44px; padding: 0 20px !important; border-radius: 22px 22px 22px 8px !important;
+  background: var(--arc-green) !important; color: #fff !important; font-size: 14px !important; font-weight: 600 !important;
+}
+html.capacitor-native.look-arc .fcard-km { background: none !important; color: var(--arc-mute) !important; padding: 0 !important; font-weight: 500 !important; font-size: 13px !important; }
+
+/* ── Join ── */
+html.capacitor-native.look-arc .disc-hero { padding-bottom: 12px !important; }
+html.capacitor-native.look-arc .disc-section > .pf { margin-top: 4px !important; }
+html.capacitor-native.look-arc .disc-card {
+  position: relative; background: #fff !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 24px !important; padding: 16px 16px 16px 84px !important; min-height: 88px;
+}
+.arc-ring {
+  position: absolute; left: 14px; top: 16px; width: 56px; height: 56px; border-radius: 50%;
+  flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #006241;
+  background:
+    radial-gradient(closest-side, #fff calc(100% - 5px), transparent calc(100% - 4px)),
+    conic-gradient(#006241 calc(var(--p, 0) * 1%), #EDE7DB 0);
+}
+.arc-ring b { font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 18px; font-weight: 700; color: #15201B; }
+.arc-ring small { font-size: 10px; color: #66706A; margin-top: 2px; }
+html.capacitor-native.look-arc .disc-card-title { font-family: var(--arc-display); font-weight: 700 !important; letter-spacing: -.3px; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .disc-bar,
+html.capacitor-native.look-arc .disc-slots p { display: none !important; }
+html.capacitor-native.look-arc .disc-book-btn {
+  height: 40px; padding: 0 18px !important; border-radius: 20px !important;
+  background: var(--arc-green) !important; color: #fff !important; font-weight: 600 !important;
+}
+
+/* ── Tournaments: banners first, then a calm list. ── */
+html.capacitor-native.look-arc .ev-app .ac-head h1 { font-size: 32px !important; }
+html.capacitor-native.look-arc .ev-app { padding-bottom: 12px !important; }
+html.capacitor-native.look-arc .tourn-filters {
+  position: relative; isolation: isolate; margin-top: 0 !important;
+  background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  padding: 0 0 58px !important; gap: 20px !important; overflow: visible !important; flex-wrap: nowrap !important;
+}
+html.capacitor-native.look-arc .tourn-filters::before {
+  content: ""; position: absolute; z-index: -2; pointer-events: none;
+  top: -1px; bottom: 0; left: -100vmax; right: -100vmax; background: var(--arc-green);
+}
+html.capacitor-native.look-arc .tourn-filters .tourn-chip {
+  background: none !important; color: var(--arc-soft) !important; padding: 0 2px !important;
+  border-radius: 0 !important; position: relative; min-height: 44px;
+}
+html.capacitor-native.look-arc .tourn-filters .tourn-chip.on { color: #fff !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .tourn-filters .tourn-chip.on::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: 4px; height: 3px; border-radius: 3px; background: var(--arc-mint);
+}
+/* No sport row (one sport only): the title block ends in the curve. */
+html.capacitor-native.look-arc .ev-app:not(:has(~ .tourn-filters)) { padding-bottom: 58px !important; }
+html.capacitor-native.look-arc .ev-app:not(:has(~ .tourn-filters))::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: -100vmax; right: -100vmax; bottom: -1px; height: 46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V20C120 46 270 48 390 3V46Z' fill='%23F5F0E6'/%3E%3C/svg%3E") center bottom / 100vw 100% no-repeat;
+}
+
+.arc-feat { margin: 4px 0 22px; }
+.arc-feat-rail {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.arc-feat-rail::-webkit-scrollbar { display: none; }
+.arc-feat-card {
+  flex: 0 0 100%; scroll-snap-align: start; background: #fff; border-radius: 26px 26px 26px 8px;
+  overflow: hidden; color: #15201B; text-decoration: none; display: block;
+}
+.arc-feat-media { position: relative; height: 196px; overflow: hidden; background: #DCE9E0; }
+.arc-feat-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); filter: blur(22px) saturate(130%) brightness(.85); }
+.arc-feat-fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.arc-feat-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #4B6B5A; }
+.arc-feat-live {
+  position: absolute; left: 12px; top: 12px; height: 30px; padding: 0 11px; border-radius: 15px; background: #fff;
+  display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+}
+.arc-feat-live i { width: 7px; height: 7px; border-radius: 4px; background: #E0582A; }
+.arc-feat-body { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; }
+.arc-feat-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.arc-feat-k { font-size: 12px; font-weight: 600; color: #006241; }
+.arc-feat-txt b {
+  font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.4px;
+  margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.arc-feat-txt small { font-size: 12px; color: #66706A; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arc-feat-go {
+  height: 44px; padding: 0 18px; border-radius: 22px 22px 22px 8px; background: #006241; color: #fff;
+  display: flex; align-items: center; font-size: 14px; font-weight: 600; flex-shrink: 0;
+}
+.arc-feat-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.arc-feat-dots i { width: 6px; height: 6px; border-radius: 3px; background: #CFC8B8; transition: width .25s, background .25s; }
+.arc-feat-dots i.on { width: 18px; background: #006241; }
+@media (prefers-reduced-motion: reduce) { .arc-feat-dots i { transition: none; } }
+
+/* The list: each event a white row with its banner as the thumbnail. */
+html.capacitor-native.look-arc .tourn-grid { display: flex !important; flex-direction: column; gap: 8px !important; }
+html.capacitor-native.look-arc .tc-card {
+  display: grid !important; grid-template-columns: 64px 1fr; align-items: center; gap: 14px;
+  background: #fff !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 24px !important; padding: 12px 16px 12px 12px !important; transform: none !important;
+}
+html.capacitor-native.look-arc .tc-media {
+  position: relative !important; width: 64px !important; height: 64px !important; aspect-ratio: auto !important;
+  border-radius: 18px 18px 18px 6px !important; overflow: hidden; grid-row: span 2;
+}
+html.capacitor-native.look-arc .tc-status { display: none !important; }
+html.capacitor-native.look-arc .tc-body {
+  padding: 0 !important; margin: 0 !important; gap: 2px !important; min-width: 0;
+  background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; transform: none !important;
+}
+html.capacitor-native.look-arc .tc-media .cs-btn { display: none !important; }
+html.capacitor-native.look-arc .tc-media { transform: none !important; }
+html.capacitor-native.look-arc .tc-title { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.capacitor-native.look-arc .tc-sport { font-size: 12px !important; font-weight: 600 !important; color: var(--arc-green) !important; text-transform: none !important; letter-spacing: 0 !important; background: none !important; padding: 0 !important; }
+html.capacitor-native.look-arc .tc-title { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -.2px !important; margin: 0 !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .tc-org,
+html.capacitor-native.look-arc .tc-foot { display: none !important; }
+html.capacitor-native.look-arc .tc-loc,
+html.capacitor-native.look-arc .tc-date { font-size: 13px !important; color: var(--arc-mute) !important; }
+
+/* ── Chats ── */
+html.capacitor-native.look-arc .ac-canopy { padding-bottom: calc(var(--cn-overlap) + 30px) !important; }
+html.capacitor-native.look-arc .ac-card { border-radius: var(--arc-leaf) !important; box-shadow: var(--arc-lift) !important; }
+html.capacitor-native.look-arc .ac-sec span { font-family: var(--arc-display); font-size: 18px !important; }
+
+/* ── Profile: the curve under the photo, a ring around it, stats riding
+   the curve. ── */
+html.capacitor-native.look-arc .pfa {
+  position: relative; isolation: isolate; border-radius: 0 !important;
+  padding-bottom: 104px !important; margin-bottom: 0 !important;
+}
+/* The curve sits over the green, under the content (the green here is the
+   block's own background, not a layer behind it). */
+html.capacitor-native.look-arc .pfa::after {
+  z-index: 0 !important; left: 0 !important; right: 0 !important; height: 64px !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 64' preserveAspectRatio='none'%3E%3Cpath d='M0 64V30C120 64 270 66 390 6V64Z' fill='%23F5F0E6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat !important;
+}
+html.capacitor-native.look-arc .pfa-top,
+html.capacitor-native.look-arc .pfa-id { position: relative; z-index: 1; }
+html.capacitor-native.look-arc .pfa-top { margin-bottom: 14px !important; }
+html.capacitor-native.look-arc .pfa-id { gap: 16px !important; }
+/* Photo in a mint ring: 78px photo, a gap of green, then the ring (96px in all). */
+html.capacitor-native.look-arc .pfa-av {
+  width: 78px !important; height: 78px !important; margin: 9px; border-radius: 50% !important;
+  background: var(--arc-mint) !important; color: var(--arc-deep) !important; border: 0 !important;
+  font-family: var(--arc-display); font-size: 32px !important; font-weight: 700 !important;
+  box-shadow: 0 0 0 5px var(--arc-green), 0 0 0 9px var(--arc-mint) !important;
+}
+html.capacitor-native.look-arc .pfa-txt h1 { line-height: 1 !important; }
+html.capacitor-native.look-arc .pfa-txt p { color: var(--arc-soft) !important; }
+html.capacitor-native.look-arc .pfa-sports { margin-top: 10px !important; }
+html.capacitor-native.look-arc .pfa-sports span,
+html.capacitor-native.look-arc .pfa-sports span.on {
+  height: 30px; padding: 0 12px !important; border-radius: 15px !important; display: inline-flex; align-items: center;
+  background: rgba(255,255,255,.12) !important; color: #fff !important;
+  font-size: 13px !important; font-weight: 500 !important; text-transform: none !important;
+}
+/* Stats: a white leaf card riding the curve. */
+html.capacitor-native.look-arc .pfa-stats {
+  position: absolute !important; left: 16px; right: 16px; bottom: -44px; z-index: 2; margin: 0 !important;
+  background: #fff !important; padding: 16px 8px !important;
+  border-radius: var(--arc-leaf) !important; box-shadow: var(--arc-lift) !important;
+}
+html.capacitor-native.look-arc .pfa-stats div + div { border-left: 1px solid var(--arc-line) !important; }
+html.capacitor-native.look-arc .pfa-stats b { font-family: var(--arc-display); font-weight: 700 !important; font-size: 26px !important; letter-spacing: -.5px; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pfa-stats span { color: var(--arc-mute) !important; }
+
+/* Lists: white, round tint icons, no arrows, roomy rows. */
+html.capacitor-native.look-arc .pfa-list { margin-top: 60px !important; }
+html.capacitor-native.look-arc .pfa-list,
+html.capacitor-native.look-arc .pf-hub-list { border: 0 !important; border-radius: 24px !important; }
+html.capacitor-native.look-arc .pf-hub-row { min-height: 58px; padding: 12px 16px !important; gap: 14px !important; border-bottom-color: #F0EBE1 !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pf-hub-row-icon {
+  width: 38px !important; height: 38px !important; border-radius: 19px !important;
+  background: var(--arc-tint) !important; color: var(--arc-green) !important;
+}
+html.capacitor-native.look-arc .pf-hub-row:has(.pfa-warn) .pf-hub-row-icon { background: #FCE9DF !important; color: #B4441C !important; }
+html.capacitor-native.look-arc .pfa-warn { color: #B4441C; font-weight: 600; }
+html.capacitor-native.look-arc .pfa-ok { font-weight: 600; }
+html.capacitor-native.look-arc .pf-hub-row-label { font-weight: 500 !important; }
+html.capacitor-native.look-arc .pf-hub-row-chev { display: none !important; }
+
+/* The rest of the page in the same voice. */
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-sec-t {
+  font-family: var(--arc-display) !important; font-size: 20px !important; font-weight: 700 !important;
+  color: var(--arc-ink) !important; letter-spacing: -.4px !important; text-transform: none !important;
+}
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-sec-count { font-weight: 600 !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-sec { padding-top: 22px !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-chip { min-height: 44px; border-radius: 22px !important; background: #fff !important; border: 1.5px solid transparent !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-chip.on { border-color: var(--arc-green) !important; background: var(--arc-tint) !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-hub-stat-row > div { border: 0 !important; border-radius: 22px !important; background: #fff !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-hub-stat-row b { font-family: var(--arc-display); font-weight: 700 !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-hub-stat-row span { text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-hub-promo { border-radius: var(--arc-leaf) !important; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-hub-promo-t { font-family: var(--arc-display); font-weight: 700; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-hub-promo .pf-btn { border-radius: 22px !important; min-height: 44px; }
+/* Log out: plain red words, centred, as in the design. */
+html.capacitor-native.look-arc .pf-hub-logout {
+  background: none !important; border: 0 !important; height: 44px !important; font-weight: 600 !important;
+}
+
+/* ── Navigation: a floating white capsule. The page you are on opens into
+   a green label; the others are quiet icons. ── */
+@media (max-width: 780px) {
+  html.capacitor-native.look-arc .dock {
+    left: 16px; right: 16px; height: 64px; padding: 0 8px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    border-radius: 32px; justify-content: space-between; align-items: center;
+    background: #fff; border: 0;
+    box-shadow: 0 12px 32px -12px rgba(21,32,27,.28), 0 1px 2px rgba(21,32,27,.06);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  html.capacitor-native.look-arc .dock-item {
+    flex: 0 0 auto !important; width: 48px !important; height: 48px !important;
+    display: flex !important; align-items: center !important;
+    padding: 0 !important; border-radius: 24px; flex-direction: row !important; justify-content: center; gap: 8px;
+    color: var(--arc-mute);
+  }
+  html.capacitor-native.look-arc .dock-item::before { display: none; }
+  html.capacitor-native.look-arc .dock-item svg { width: 21px; height: 21px; }
+  html.capacitor-native.look-arc .dock-label {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  html.capacitor-native.look-arc .dock-item.active {
+    width: auto !important; padding: 0 18px 0 14px !important; background: var(--arc-green) !important; color: #fff !important;
+  }
+  html.capacitor-native.look-arc .dock-item.active .dock-label {
+    position: static !important; width: auto; height: auto; overflow: visible; clip: auto;
+    font-size: 14px !important; font-weight: 600 !important;
+  }
+  html.capacitor-native.look-arc body { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* iPad and other wide screens in the app: the website's floating side
+   rail sat on top of page content (sport tiles, date strip, stat cards).
+   Use the phone's bottom capsule instead, centred. */
+@media (min-width: 781px) {
+  html.capacitor-native.look-arc .dock {
+    top: auto; right: auto; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateZ(0); -webkit-transform: translateX(-50%) translateZ(0);
+    flex-direction: row; align-items: center; gap: 10px; height: 64px; max-height: none;
+    padding: 0 8px !important; border-radius: 32px; border: 0;
+    background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none;
+    box-shadow: 0 12px 32px -12px rgba(21,32,27,.28), 0 1px 2px rgba(21,32,27,.06);
+  }
+  html.capacitor-native.look-arc .dock-item {
+    width: 48px !important; height: 48px !important; border-radius: 24px; border: 0 !important;
+    display: flex !important; align-items: center; justify-content: center; gap: 8px;
+    background: none !important; box-shadow: none !important; transform: none !important;
+    color: var(--arc-mute);
+  }
+  html.capacitor-native.look-arc .dock-item::before { display: none; }
+  html.capacitor-native.look-arc .dock-item svg { width: 21px; height: 21px; filter: none !important; }
+  html.capacitor-native.look-arc .dock-label {
+    position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; opacity: 1; transform: none; padding: 0; border: 0; box-shadow: none;
+  }
+  html.capacitor-native.look-arc .dock-item.active {
+    width: auto !important; padding: 0 18px 0 14px !important; background: var(--arc-green) !important; color: #fff !important;
+  }
+  html.capacitor-native.look-arc .dock-item.active .dock-label {
+    position: static !important; width: auto; height: auto; overflow: visible; clip: auto;
+    background: none; color: inherit; font-size: 14px !important; font-weight: 600 !important;
+  }
+  html.capacitor-native.look-arc .dock-label::after { display: none; }
+  html.capacitor-native.look-arc body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Tournaments header: search as a round glass button; the box opens under it. */
+html.capacitor-native.look-arc .ev-app .app-search-box { display: none !important; }
+html.capacitor-native.look-arc .ev-app .app-search-box.arc-open { display: flex !important; margin-top: 12px; }
+html.capacitor-native.look-arc .arc-search-btn.on { background: #fff !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .ac-btn.dark span.arc-only { display: inline !important; margin-left: 6px; font-size: 14px; }
+html.capacitor-native.look-arc .ac-btn.dark { display: inline-flex !important; align-items: center; }
+html.capacitor-native.look-arc .ev-app .ac-head h1 { margin-right: auto !important; }
+
+/* Tournaments title row: search, then Organize (the bell lives on Home). */
+html.capacitor-native.look-arc .ev-app .ac-head .notif-wrap { display: none !important; }
+html.capacitor-native.look-arc .ev-app .ac-head { position: relative; z-index: 1; gap: 8px; }
+html.capacitor-native.look-arc .tc-card { min-height: 0 !important; height: auto !important; aspect-ratio: auto !important; }
+html.capacitor-native.look-arc .tc-date { margin-top: 0 !important; padding-top: 0 !important; border: 0 !important; }
+
+/* ── Sign in, sign up, password pages: the same arc, the form riding it. ── */
+html.capacitor-native.look-arc .auth-stage {
+  position: relative; overflow: hidden;
+  padding-bottom: calc(var(--cn-overlap) + 52px) !important;
+}
+html.capacitor-native.look-arc .auth-stage::after {
+  content: "" !important; display: block !important; position: absolute !important; z-index: 0 !important;
+  left: 0 !important; right: 0 !important; bottom: -1px !important; top: auto !important; height: 46px !important;
+  opacity: 1 !important; filter: none !important; transform: none !important; border-radius: 0 !important; box-shadow: none !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V20C120 46 270 48 390 3V46Z' fill='%23F5F0E6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat !important;
+}
+html.capacitor-native.look-arc .auth-stage::before {
+  content: "" !important; display: block !important; position: absolute !important; pointer-events: none;
+  right: -40px !important; top: -20px !important; left: auto !important; bottom: auto !important;
+  width: 300px !important; height: 300px !important; border-radius: 50% !important;
+  background: none !important; filter: none !important; opacity: 1 !important;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.09) !important;
+}
+html.capacitor-native.look-arc .auth-stage > * { position: relative; z-index: 1; }
+html.capacitor-native.look-arc .auth-navback { border-radius: 22px !important; background: rgba(255,255,255,.11) !important; }
+html.capacitor-native.look-arc .auth-brand-mark { border-radius: 50% !important; background: var(--arc-mint) !important; }
+html.capacitor-native.look-arc .auth-tagline h2 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -1px !important;
+  font-size: 34px !important; line-height: 1.05 !important;
+}
+html.capacitor-native.look-arc .auth-tagline h2 em { font-style: italic !important; font-weight: 500 !important; color: var(--arc-mint) !important; }
+html.capacitor-native.look-arc .auth-tagline p { color: var(--arc-soft) !important; }
+html.capacitor-native.look-arc .auth-form-wrap { margin-top: calc(-1 * var(--cn-overlap)) !important; position: relative; z-index: 2; }
+html.capacitor-native.look-arc .auth-card { border-radius: var(--arc-leaf) !important; box-shadow: var(--arc-lift) !important; }
+html.capacitor-native.look-arc .auth-card h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.6px !important; }
+html.capacitor-native.look-arc .afield-input,
+html.capacitor-native.look-arc .auth-input { border-radius: 26px !important; background: var(--arc-cream) !important; }
+html.capacitor-native.look-arc .abtn,
+html.capacitor-native.look-arc .auth-btn { border-radius: 26px 26px 26px 8px !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .auth .g-btn,
+html.capacitor-native.look-arc .auth .ap-btn { border-radius: 26px !important; }
+
+/* Both looks: the area picker's dropdown opens over the search box and the
+   days below it, not under them. (The title block's green stops at its own
+   bottom edge, so lifting it covers nothing.) */
+html.capacitor-native .mz-head,
+html.capacitor-native .disc-hero { z-index: 20; }
+/* The dropdown sits inside the green block, which sets white text; give it
+   its own dark text so the area list and search are readable. */
+html.capacitor-native .lp-drop { color: #15201B; }
+html.capacitor-native .lp-drop input { color: #15201B; }
+html.capacitor-native .lp-drop input::placeholder { color: #8A918D; }
+
+/* ── Ground page (/create/[id]): the photo as the top, cut by the curve;
+   name in the display face; round chips, slot buttons and a leaf CTA. ── */
+html.capacitor-native.look-arc .play-wrap:has(> .bk-hero) > .bk-back { display: none !important; }
+html.capacitor-native.look-arc .play-wrap > .bk-hero {
+  position: relative; height: 260px !important; aspect-ratio: auto !important; margin: 4px 0 0 !important;
+  border: 0 !important; border-radius: 28px 28px 0 0 !important;
+}
+html.capacitor-native.look-arc .play-wrap > .bk-hero .bk-hero-grad { display: none !important; }
+html.capacitor-native.look-arc .play-wrap > .bk-hero::after {
+  content: ""; position: absolute; left: -1px; right: -1px; bottom: -1px; height: 34px; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 358 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34V12C110 34 250 36 358 0V34Z' fill='%23F5F0E6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+html.capacitor-native.look-arc .bk-hero-info { padding: 6px 0 4px !important; }
+html.capacitor-native.look-arc .bk-hero-info h1 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important;
+  font-size: 30px !important; line-height: 1.05 !important; color: var(--arc-ink) !important;
+}
+html.capacitor-native.look-arc .bk-sport-pill {
+  border-radius: 15px !important; background: var(--arc-tint) !important; color: var(--arc-deep) !important;
+  border: 0 !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; padding: 6px 12px !important;
+}
+html.capacitor-native.look-arc .bk-panel { border: 0 !important; border-radius: 24px !important; background: #fff !important; }
+html.capacitor-native.look-arc .bk-panel h3 { font-family: var(--arc-display); font-weight: 700; font-size: 19px; }
+html.capacitor-native.look-arc .bk-chip { border-radius: 20px !important; min-height: 44px; }
+html.capacitor-native.look-arc .bk-chip.on { background: var(--arc-green) !important; color: #fff !important; border-color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .bk-chip.on small { color: var(--arc-mint) !important; }
+html.capacitor-native.look-arc .sp-slot { border-radius: 18px !important; min-height: 48px; background: #fff; border-color: var(--arc-line) !important; }
+html.capacitor-native.look-arc .sp-slot.booked { background: #F1EEE7 !important; border-color: transparent !important; color: #8A918D !important; }
+html.capacitor-native.look-arc .sp-slot.booked .sp-slot-time { text-decoration: line-through; }
+html.capacitor-native.look-arc .bkw-steps .dot { border-radius: 50% !important; }
+html.capacitor-native.look-arc .bkw-steps li.on .dot { background: var(--arc-green) !important; border-color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .bkw-steps li.done .dot { background: var(--arc-mint) !important; border-color: var(--arc-mint) !important; color: var(--arc-deep) !important; }
+html.capacitor-native.look-arc .bkw-bar {
+  left: 16px !important; right: 16px !important; bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  border-radius: 28px 28px 28px 10px !important; background: #fff !important; border: 0 !important;
+  box-shadow: 0 12px 32px -12px rgba(21,32,27,.28), 0 1px 2px rgba(21,32,27,.06) !important;
+  padding: 10px 10px 10px 18px !important;
+}
+html.capacitor-native.look-arc .bkw-price .val { font-family: var(--arc-display); font-weight: 700; color: var(--arc-ink); }
+html.capacitor-native.look-arc .bkw-price .lbl { text-transform: none !important; letter-spacing: 0 !important; color: var(--arc-mute); opacity: 1 !important; }
+html.capacitor-native.look-arc .bkw-nav .play-btn { min-height: 48px; border-radius: 24px !important; }
+html.capacitor-native.look-arc .bkw-nav .play-btn.gold { background: var(--arc-green) !important; color: #fff !important; border-radius: 24px 24px 24px 8px !important; }
+
+/* Tournament rows: all full width, no empty space, the whole banner shown
+   (contained on a blurred copy of itself, never cropped). */
+html.capacitor-native.look-arc .tourn-grid { align-items: stretch !important; }
+html.capacitor-native.look-arc .tc-card { width: 100% !important; grid-template-columns: 120px 1fr !important; grid-template-rows: auto !important; }
+html.capacitor-native.look-arc .tc-media { width: 120px !important; height: 90px !important; grid-row: auto !important; background: #E8E2D6 !important; }
+html.capacitor-native.look-arc .tc-media-bg {
+  display: block !important; position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: cover !important; transform: scale(1.3); filter: blur(12px) saturate(120%) brightness(.9);
+}
+html.capacitor-native.look-arc .tc-media-fg {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  object-fit: contain !important; transform: none !important;
+}
+html.capacitor-native.look-arc .tc-media-empty { position: absolute; inset: 0; display: grid; place-items: center; }
+html.capacitor-native.look-arc .tc-body > * { margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0 !important; }
+html.capacitor-native.look-arc .tc-sport { margin-bottom: 2px !important; }
+html.capacitor-native.look-arc .tc-loc { margin-top: 4px !important; }
+
+/* ── Checklist fixes (ui-ux-pro-max pre-delivery): every control at least
+   44px to tap, readable secondary text. ── */
+html.capacitor-native.look-arc .ev-app .ac-head h1 { min-width: 0; font-size: 30px !important; }
+html.capacitor-native.look-arc .ev-app .ac-head > button,
+html.capacitor-native.look-arc .ev-app .ac-head > a { flex-shrink: 0; }
+html.capacitor-native.look-arc .arc-search-btn { display: inline-flex !important; align-items: center; justify-content: center; min-width: 44px; }
+html.capacitor-native.look-arc .ah-pick { min-height: 44px; }
+html.capacitor-native.look-arc .ah-signin {
+  height: 44px !important; background: var(--arc-green) !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 22px !important; font-weight: 600 !important;
+}
+html.capacitor-native.look-arc .lp-trigger { min-height: 44px !important; display: inline-flex !important; align-items: center; }
+html.capacitor-native.look-arc .app-chips button,
+html.capacitor-native.look-arc .disc-map-toggle { min-height: 44px !important; height: 44px !important; border-radius: 22px !important; }
+/* Small text links: a taller hit area without moving the text. */
+html.capacitor-native.look-arc .p-sportbar-all,
+html.capacitor-native.look-arc .rail-all,
+html.capacitor-native.look-arc .ac-sec a,
+html.capacitor-native.look-arc .auth-forgot a,
+html.capacitor-native.look-arc .auth-alt a,
+html.capacitor-native.look-arc .auth-legal a {
+  display: inline-block; padding: 13px 0; margin: -13px 0;
+}
+.arc-word::before { content: ""; position: absolute; left: -4px; right: -4px; top: -10px; bottom: -10px; }
+html.capacitor-native.look-arc .auth-navback { width: 44px !important; height: 44px !important; }
+html.capacitor-native.look-arc .afield-eye { width: 44px !important; height: 44px !important; }
+html.capacitor-native.look-arc .auth-brand { min-height: 44px; }
+html.capacitor-native.look-arc .afield-label { color: #66706A !important; }
+html.capacitor-native.look-arc .afield-input:focus + .afield-label,
+html.capacitor-native.look-arc .afield-input:not(:placeholder-shown) + .afield-label { color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .auth-or { color: #66706A !important; }
+html.capacitor-native.look-arc .ah-navback { width: 44px !important; height: 44px !important; }
+html.capacitor-native.look-arc .bk-hero-info .sub a { min-height: 44px; }
+html.capacitor-native.look-arc .bkw-steps button { min-height: 44px; }
+html.capacitor-native.look-arc .disc-empty a { display: inline-block; padding: 10px 0; }
+html.capacitor-native.look-arc .tourn-filters .tourn-chip { min-width: 44px; }
+/* Sign up: Play / List a venue, as two round white choices. */
+html.capacitor-native.look-arc .role-card {
+  border-radius: 20px !important; background: var(--arc-cream) !important; border: 1.5px solid transparent !important; min-height: 56px;
+}
+html.capacitor-native.look-arc .role-card.on { background: var(--arc-tint) !important; border-color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .role-card.on > div:first-child { color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .role-card-d { color: #5C635F !important; font-size: 12px !important; }
+
+/* Both looks: the Book filter sheet (fixed, inside the search block) must
+   sit over the days and cards that come after it on the page. */
+html.capacitor-native .bf:has(.bf-panel) { z-index: 450; }
+/* The header's own area menu sits in white header text: dark text inside. */
+html.capacitor-native .ah-menu { color: #15201B; }
+html.capacitor-native .ah-menu input { color: #15201B; }
+html.capacitor-native .ah-menu input::placeholder { color: #8A918D; }
+/* Small phones: the title gives way to its buttons; the hint stays on one line. */
+@media (max-width: 380px) {
+  html.capacitor-native.look-arc .ev-app .ac-head h1 { font-size: 27px !important; }
+}
+.arc-sentence-f > span { font-size: 12.5px; }
+html.capacitor-native .bf-panel { color: #15201B; }
+.arc-sentence-f > span { white-space: nowrap; }
+.arc-sentence-go { padding: 0 16px; }
+html.capacitor-native.look-arc .bf-go button {
+  min-height: 44px; padding: 0 16px; border-radius: 22px; background: #F1EEE7; border: 1.5px solid transparent; color: #15201B;
+}
+html.capacitor-native.look-arc .bf-go button.on { background: var(--arc-tint); border-color: var(--arc-green); color: var(--arc-green); }
+html.capacitor-native.look-arc .pf-hub-logout,
+html.capacitor-native.look-arc .pf-hub-logout-wrap { box-shadow: none !important; background: none !important; }
+html.capacitor-native.look-arc .pfa-btn svg { width: 20px; height: 20px; }
+html.capacitor-native.look-arc .pf-wrap:has(.pfa) .pf-sec-count { display: inline-block; padding: 12px 10px; margin: -12px -10px; }
+
+/* Ground page info row: one family of 36px pills, sentence case.
+   Sport and Verified are soft tags; View location is the one button;
+   the chosen court joins the row instead of a boxed capitals label. */
+html.capacitor-native.look-arc .bk-hero-info .sub { gap: 8px !important; align-items: center; margin-top: 12px; }
+html.capacitor-native.look-arc .bk-hero-info .sub > * {
+  height: 36px; padding: 0 14px !important; margin: 0 !important; border-radius: 18px !important;
+  display: inline-flex !important; align-items: center; gap: 6px !important;
+  font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+html.capacitor-native.look-arc .bk-hero-info .sub > span:not(.bk-sport-pill) {
+  background: var(--arc-tint) !important; color: var(--arc-green) !important;
+}
+html.capacitor-native.look-arc .bk-hero-info .sub > span:not(.bk-sport-pill) svg { margin: 0 !important; }
+html.capacitor-native.look-arc .bk-hero-info .sub > a {
+  height: 44px; background: #fff !important; color: var(--arc-green) !important; order: 9;
+  box-shadow: 0 1px 2px rgba(21,32,27,.06), 0 6px 16px -10px rgba(21,32,27,.25);
+}
+html.capacitor-native.look-arc .bkw-sport-ctx {
+  height: 36px; padding: 0 14px !important; border-radius: 18px !important; border: 0 !important;
+  display: inline-flex !important; align-items: center; margin-top: 4px;
+  background: var(--arc-green) !important; color: #fff !important;
+  font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+
+/* Log out, confirm: two round buttons side by side. */
+html.capacitor-native.look-arc .pf-hub-logout-confirm { text-align: center; }
+html.capacitor-native.look-arc .pf-hub-logout-confirm p { color: var(--arc-mute); font-size: 14px; }
+html.capacitor-native.look-arc .pf-hub-logout-confirm > div { justify-content: center; }
+html.capacitor-native.look-arc .pf-hub-logout-confirm .pf-btn.ghost {
+  height: 44px !important; padding: 0 22px !important; border-radius: 22px !important;
+  background: #fff !important; border: 0 !important; color: var(--arc-ink) !important; font-weight: 600 !important;
+}
+html.capacitor-native.look-arc .pf-hub-logout-confirm .pf-hub-logout.on {
+  width: auto !important; padding: 0 22px !important; border-radius: 22px !important;
+  background: #B42318 !important; color: #fff !important;
+}
+html.capacitor-native.look-arc .bk-hero-info .sub > * { padding: 0 12px !important; gap: 5px !important; }
+html.capacitor-native.look-arc .bk-hero-info .sub > a { height: 36px; position: relative; order: 0; }
+html.capacitor-native.look-arc .bk-hero-info .sub > a::before { content: ""; position: absolute; inset: -4px 0; }
+html.capacitor-native.look-arc .bk-hero-info .sub { flex-wrap: wrap; }
+html.capacitor-native.look-arc .bk-hero-info .sub > a { min-height: 0 !important; }
+
+/* ── Live scores (Arc home): scoreboard cards in a swipe row. ── */
+.arc-live { margin: 30px 0 6px; padding: 0 16px; }
+.arc-live-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.arc-live-head h2 {
+  margin: 0; font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 22px; font-weight: 700;
+  letter-spacing: -.6px; color: #15201B;
+}
+.arc-live-head a { font-size: 14px; font-weight: 600; color: #006241; text-decoration: none; padding: 12px 0; margin: -12px 0; }
+.arc-live-rail {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 0 -16px; padding: 2px 16px 18px; scroll-padding: 0 16px;
+}
+.arc-live-rail::-webkit-scrollbar { display: none; }
+.arc-mc {
+  flex: 0 0 calc(100% - 40px); max-width: 340px; scroll-snap-align: start;
+  display: flex; flex-direction: column; background: #fff; border-radius: 26px 26px 26px 8px;
+  box-shadow: 0 1px 2px rgba(21,32,27,.05); overflow: hidden;
+}
+.arc-mc:only-child { flex-basis: 100%; max-width: none; }
+.arc-mc-hit { display: flex; flex-direction: column; color: #15201B; text-decoration: none; flex: 1; }
+
+/* The pitch: green, a faint centre circle, the board, the ball's flight,
+   then the Arc curve into the white. */
+.arc-mc-pitch {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: #006241; color: #fff; padding: 14px 16px 34px;
+}
+.arc-mc-pitch::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 52%; width: 150px; height: 150px;
+  margin: -75px 0 0 -75px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255,255,255,.08);
+}
+.arc-mc-pitch::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 26px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 358 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V10C110 26 250 27 358 0V26Z' fill='%23ffffff'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+.arc-mc.is-live .arc-mc-pitch { background: #004D33; }
+.arc-mc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.arc-mc-k { font-size: 12px; font-weight: 600; color: #CDE7D8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arc-mc-st {
+  flex-shrink: 0; height: 26px; padding: 0 10px; border-radius: 13px; background: rgba(255,255,255,.12); color: #fff;
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+}
+.arc-mc-st.live { background: #fff; color: #B4441C; }
+.arc-mc-st i { width: 7px; height: 7px; border-radius: 4px; background: #E0582A; animation: arcPulse 1.6s ease-in-out infinite; }
+@keyframes arcPulse { 50% { opacity: .35; } }
+
+.arc-mc-pitch { --sc: 112px; }
+.arc-mc-pitch:has(.arc-mc-board.long) { --sc: 150px; }
+.arc-mc-board { display: grid; grid-template-columns: 1fr var(--sc) 1fr; align-items: start; gap: 8px; margin-top: 18px; position: relative; z-index: 1; }
+.arc-mc-score { justify-content: center; }
+.arc-mc-side { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
+html.capacitor-native .arc-mc .rc-match-badge {
+  width: 42px; height: 42px; flex-shrink: 0; border-radius: 21px; overflow: hidden;
+  background: #CDE7D8; color: #004D33; display: flex; align-items: center; justify-content: center;
+  font-family: 'Bricolage Grotesque', Inter, sans-serif; font-size: 17px; font-weight: 700;
+  border: 0 !important; box-shadow: none !important;
+}
+.arc-mc .rc-match-badge img { width: 100%; height: 100%; object-fit: cover; }
+.arc-mc-name {
+  font-size: 13px; font-weight: 600; line-height: 1.2; color: #fff; max-width: 100%;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.arc-mc-side.lose .arc-mc-name { color: #A9D3BE; font-weight: 500; }
+.arc-mc-score {
+  display: flex; align-items: center; gap: 6px; padding-top: 2px;
+  font-family: 'Bricolage Grotesque', Inter, sans-serif; font-variant-numeric: tabular-nums;
+}
+.arc-mc-score b { font-size: 44px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; color: #fff; }
+.arc-mc-score b.dim { color: #A9D3BE; }
+.arc-mc-score i { font-style: normal; font-size: 24px; color: #A9D3BE; }
+.arc-mc-score.long b { font-size: 26px; letter-spacing: -.5px; }
+.arc-mc-score b.vs { font-size: 22px; font-style: italic; font-weight: 500; color: #CDE7D8; padding-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .arc-mc-st i { animation: none; }
+}
+
+.arc-mc-body { padding: 4px 16px 12px; }
+.arc-mc-comp { margin: 0; font-size: 13px; color: #66706A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.arc-mc-foot { display: flex; gap: 8px; padding: 0 16px 16px; }
+.arc-mc-foot a {
+  flex: 1; height: 44px; border-radius: 22px; background: #E3F0E8; color: #004D33; text-decoration: none;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
+}
+
+/* Home "Venue near me": the Arc ground card in small: leaf corners, the
+   photo cut by the curve, no colour stripe. */
+html.capacitor-native.look-arc .rc-venue {
+  background: #fff !important; border: 0 !important; border-radius: 26px 26px 26px 8px !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.05) !important; transform: none !important; gap: 4px !important;
+  padding: 0 16px 16px !important;
+}
+html.capacitor-native.look-arc .rc-venue::before { display: none !important; }
+html.capacitor-native.look-arc .rc-venue .rc-img { position: relative; height: 150px !important; margin: 0 -16px 6px !important; }
+html.capacitor-native.look-arc .rc-venue .rc-img::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 22px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 358 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26V10C110 26 250 27 358 0V26Z' fill='%23ffffff'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+html.capacitor-native.look-arc .rc-venue .rc-title {
+  font-family: var(--arc-display) !important; font-size: 18px !important; font-weight: 700 !important;
+  letter-spacing: -.3px !important; color: var(--arc-ink) !important; text-transform: none !important;
+}
+html.capacitor-native.look-arc .rc-venue .rc-meta { color: var(--arc-green) !important; font-size: 12px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; }
+html.capacitor-native.look-arc .rc-venue .rc-foot { border-top: 0 !important; padding-top: 2px !important; color: var(--arc-mute) !important; font-size: 13px !important; }
+html.capacitor-native.look-arc .rc-venue .rc-foot { flex-direction: column !important; align-items: flex-start !important; gap: 2px !important; }
+html.capacitor-native.look-arc .rc-venue .rc-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html.capacitor-native.look-arc .rc-venue .rc-foot span + span { font-weight: 600; }
+
+
+/* ── Live score card, simple: plain green top with the flight, set scores
+   in one line under the score, a two-line sentence, two tabs. Every card
+   has the same rows, so every card is the same size. ── */
+.arc-live-rail { align-items: stretch; }
+.arc-mc-pitch::before { display: none; }
+.arc-mc-pitch { --sc: 100px; padding-bottom: 30px; }
+.arc-mc-pitch:has(.arc-mc-board.long) { --sc: 140px; }
+.arc-mc-score b { font-size: 46px; }
+.arc-mc-board { min-height: 82px; }
+.arc-mc-sets {
+  position: relative; z-index: 1; margin: 6px 0 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 13px; color: #A9D3BE; font-variant-numeric: tabular-nums; line-height: 18px;
+}
+.arc-mc-sets b { font-weight: 500; }
+.arc-mc-sets b.w { color: #fff; font-weight: 700; }
+.arc-mc-sets i { font-style: normal; opacity: .6; }
+.arc-mc-hit { display: flex; flex-direction: column; }
+.arc-mc-body { flex: 1; padding: 8px 16px 14px; }
+.arc-mc-body .arc-mc-comp { margin-top: 4px; }
+.arc-mc-foot { gap: 0; padding: 0; border-top: 1px solid #F0EBE1; }
+.arc-mc-foot a { height: 48px; border-radius: 0; background: none; color: #006241; }
+.arc-mc-foot a + a { border-left: 1px solid #F0EBE1; }
+
+/* Arc home: no next-game card; the sentence search rides the curve. */
+html.capacitor-native.look-arc .arc-sentence {
+  margin-top: calc(var(--cn-overlap) * -1) !important; position: relative; z-index: 1;
+  border-radius: 26px 26px 26px 8px; box-shadow: var(--arc-lift);
+}
+
+/* ── Tournament page header (Arc): a white leaf card with real padding.
+   The ground-page rules above also match .bk-hero-info, so this undoes
+   them inside .t-hero. Arc green replaces the per-sport accent (no blue
+   wash, no stripe), and the meta is one quiet text line, not pills. ── */
+html.capacitor-native.look-arc .t-hero,
+html.capacitor-native.look-arc .t-hero .ts-bar { --t-accent: #006241 !important; --ts-accent: #006241 !important; }
+html.capacitor-native.look-arc .t-hero .bk-hero-info {
+  padding: 20px 18px 18px !important; margin-top: 14px !important;
+  background: #fff !important; border: 0 !important; border-radius: 26px 26px 26px 8px !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.05), 0 10px 28px -18px rgba(21,32,27,.3);
+}
+html.capacitor-native.look-arc .t-hero .bk-hero-info::before { display: none !important; }
+html.capacitor-native.look-arc .t-hero .bk-sport-pill { margin-bottom: 12px !important; }
+html.capacitor-native.look-arc .t-hero .bk-hero-info h1 { font-size: 28px !important; margin: 0 0 10px !important; }
+html.capacitor-native.look-arc .t-hero .sub.t-sub { display: flex; flex-wrap: wrap; gap: 4px 0 !important; margin-top: 0 !important; }
+html.capacitor-native.look-arc .t-hero .sub.t-sub > span {
+  height: auto; padding: 0 !important; background: none !important; border-radius: 0 !important;
+  color: var(--arc-mute) !important; font-size: 14px !important; font-weight: 500 !important;
+}
+html.capacitor-native.look-arc .t-hero .sub.t-sub > span + span::before {
+  content: "·"; width: auto; height: auto; background: none; opacity: 1; margin: 0 8px; color: var(--arc-mute);
+}
+html.capacitor-native.look-arc .t-hero .sub.t-sub > .t-sub-date {
+  flex-basis: 100%; margin-top: 6px !important; color: var(--arc-green) !important; font-weight: 600 !important;
+}
+html.capacitor-native.look-arc .t-hero .sub.t-sub > .t-sub-date::before { display: none !important; }
+/* Venue on its own line; format · date share the next one, so a dot never
+   starts a wrapped line. */
+html.capacitor-native.look-arc .t-hero .sub.t-sub > span:first-child { flex-basis: 100%; color: var(--arc-ink) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .t-hero .sub.t-sub > span:nth-child(2)::before { display: none !important; }
+html.capacitor-native.look-arc .t-hero .sub.t-sub > .t-sub-date { flex-basis: auto; margin-top: 0 !important; }
+html.capacitor-native.look-arc .t-hero .sub.t-sub > .t-sub-date::before {
+  display: inline !important; content: "·"; margin: 0 8px; color: var(--arc-mute); width: auto; height: auto; background: none; opacity: 1;
+}
+
+/* ── Tournament page (Arc): fewer boxes. The banner is the top, the name
+   sits on the page under it (no title card), one stats strip, compact
+   award rows, round white cards in the display face. ── */
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) > .bk-back { display: none !important; }
+html.capacitor-native.look-arc .t-hero .bk-hero {
+  height: auto !important; aspect-ratio: 16 / 9 !important; margin: 4px 0 0 !important;
+  border: 0 !important; border-radius: 26px 26px 26px 8px !important; background: #E8E2D6 !important; overflow: hidden;
+}
+html.capacitor-native.look-arc .t-hero .bk-hero img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+html.capacitor-native.look-arc .t-hero .bk-hero-grad { display: none !important; }
+/* the title card goes: name and details sit straight on the page */
+html.capacitor-native.look-arc .t-hero .bk-hero-info {
+  background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  padding: 18px 2px 0 !important; margin-top: 0 !important;
+}
+html.capacitor-native.look-arc .t-hero .bk-sport-pill { margin-bottom: 10px !important; }
+/* share: two quiet round buttons, Story in green */
+html.capacitor-native.look-arc .t-hero .ts-bar { margin-top: 16px !important; gap: 8px !important; }
+html.capacitor-native.look-arc .t-hero .ts-btn {
+  height: 44px !important; padding: 0 16px 0 6px !important; border: 0 !important;
+  background: #fff !important; color: var(--arc-ink) !important; font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.06) !important; transform: none !important;
+}
+html.capacitor-native.look-arc .t-hero .ts-btn .ts-ico { background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .t-hero .ts-btn.primary { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .t-hero .ts-btn.primary .ts-ico { background: rgba(255,255,255,.16) !important; color: #fff !important; }
+
+/* tabs: a white capsule, solid green on the chosen one */
+html.capacitor-native.look-arc .ev2-tabbar {
+  background: #fff !important; border: 0 !important; border-radius: 26px !important; padding: 5px !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.05) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.capacitor-native.look-arc .ev2-tab { border-radius: 21px !important; font-weight: 600 !important; min-height: 44px; }
+html.capacitor-native.look-arc .ev2-tab-indicator { background: var(--arc-green) !important; border-radius: 21px !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .ev2-tabbar-fade { border-radius: 0 26px 26px 0; }
+
+/* stats: one white strip with thin dividers; Format is already in the header */
+html.capacitor-native.look-arc .ev2-stats {
+  display: flex !important; gap: 0 !important; background: #fff; border-radius: 24px; padding: 14px 4px;
+}
+html.capacitor-native.look-arc .ev2-stat {
+  flex: 1; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 2px 6px !important;
+}
+html.capacitor-native.look-arc .ev2-stat + .ev2-stat { border-left: 1px solid var(--arc-line, #ECE6DA) !important; }
+html.capacitor-native.look-arc .ev2-stat:last-child:has(.ev2-stat-v[style]) { display: none !important; }
+html.capacitor-native.look-arc .ev2-stat-v { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 26px !important; color: var(--arc-ink) !important; letter-spacing: -.5px; }
+html.capacitor-native.look-arc .ev2-stat-l { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; color: var(--arc-mute) !important; font-weight: 500 !important; }
+
+/* cards */
+html.capacitor-native.look-arc .ev2-card,
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-panel {
+  background: #fff !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; padding: 18px !important;
+}
+html.capacitor-native.look-arc .ev2-card-t,
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-panel h3 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 19px !important;
+  letter-spacing: -.3px !important; text-transform: none !important; color: var(--arc-ink) !important;
+}
+html.capacitor-native.look-arc .ev2-status-pill {
+  border: 0 !important; border-radius: 14px !important; padding: 5px 11px !important;
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 600 !important;
+  background: #F1EEE7 !important; color: var(--arc-mute) !important;
+}
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-sum-row .lbl { color: var(--arc-mute) !important; }
+
+/* awards: one compact row each, medal on the left */
+html.capacitor-native.look-arc .ev2-awards { display: flex !important; flex-direction: column; gap: 0 !important; }
+html.capacitor-native.look-arc .ev2-award {
+  display: grid !important; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 12px;
+  align-items: center; text-align: left !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; padding: 12px 0 !important;
+}
+html.capacitor-native.look-arc .ev2-award + .ev2-award { border-top: 1px solid var(--arc-line, #ECE6DA) !important; }
+html.capacitor-native.look-arc .ev2-award-badge,
+html.capacitor-native.look-arc .ev2-award.gold .ev2-award-badge {
+  grid-row: 1 / 3; width: 36px !important; height: 36px !important; margin: 0 !important; filter: none !important;
+}
+html.capacitor-native.look-arc .ev2-award-l {
+  margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important;
+  font-size: 12.5px !important; font-weight: 500 !important; opacity: 1 !important; color: var(--arc-mute) !important;
+}
+html.capacitor-native.look-arc .ev2-award-v { font-size: 15.5px !important; font-weight: 600 !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .ev2-award.gold .ev2-award-v { color: var(--arc-green) !important; }
+/* the whole banner, never cropped: the box takes the image's own shape */
+html.capacitor-native.look-arc .t-hero .bk-hero { aspect-ratio: auto !important; }
+html.capacitor-native.look-arc .t-hero .bk-hero img { position: static !important; height: auto !important; object-fit: contain !important; display: block; }
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-layout,
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-layout > div,
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-layout > div > div { gap: 12px !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .t-hero) .bk-panel { margin: 12px 0 0 !important; }
+/* fixture Pool/Round chips: Arc green when chosen, not blue */
+html.capacitor-native.look-arc .ev2-chip { border-radius: 18px !important; min-height: 36px; }
+html.capacitor-native.look-arc .ev2-chip.on { background: var(--arc-green) !important; border-color: var(--arc-green) !important; color: #fff !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .ev2-subtab.on { color: var(--arc-green) !important; }
+
+/* ── Players / Groups (Arc): the chat tabs as a white capsule, a round
+   search, players in one white card with soft avatars and small Add pills. ── */
+html.capacitor-native.look-arc .chat-tabs {
+  border: 0 !important; background: #fff; border-radius: 26px; padding: 5px; gap: 0 !important; margin: 8px 0 18px !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.05);
+}
+html.capacitor-native.look-arc .chat-tab {
+  flex: 1; justify-content: center; min-height: 44px; margin: 0 !important; border: 0 !important;
+  border-radius: 21px; font-weight: 600 !important; color: var(--arc-mute) !important;
+}
+html.capacitor-native.look-arc .chat-tab.on { background: var(--arc-green); color: #fff !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) > .play-hero { margin: 0 0 14px !important; padding: 0 2px !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) > .play-hero p { color: var(--arc-mute) !important; font-size: 14px !important; margin: 0 !important; opacity: 1 !important; }
+html.capacitor-native.look-arc .pl-search input {
+  background: #fff !important; border: 0 !important; border-radius: 24px !important; height: 48px; padding-left: 42px !important;
+  box-shadow: 0 1px 2px rgba(21,32,27,.05);
+}
+html.capacitor-native.look-arc .pl-search svg { left: 16px !important; }
+html.capacitor-native.look-arc .pl-list { background: #fff; border-radius: 24px; padding: 4px 16px; }
+html.capacitor-native.look-arc .pl-row { border-bottom: 1px solid var(--arc-line) !important; padding: 12px 0 !important; }
+html.capacitor-native.look-arc .pl-row:last-child { border-bottom: 0 !important; }
+html.capacitor-native.look-arc .pl-av { background: var(--arc-tint) !important; color: var(--arc-green) !important; font-family: var(--arc-display); font-weight: 700 !important; }
+html.capacitor-native.look-arc .pl-name { font-weight: 600 !important; font-size: 15px !important; color: var(--arc-ink); }
+html.capacitor-native.look-arc .pl-row .frb-btn {
+  min-height: 36px !important; height: 36px; padding: 0 14px !important; border-radius: 18px !important;
+  background: var(--arc-tint) !important; color: var(--arc-green) !important; border: 0 !important; font-weight: 600 !important;
+  position: relative;
+}
+html.capacitor-native.look-arc .pl-row .frb-btn::before { content: ""; position: absolute; inset: -4px 0; }
+html.capacitor-native.look-arc .pl-row .frb-btn.ghost { background: #F1EEE7 !important; color: var(--arc-ink) !important; }
+/* Groups tab: one-line title, a round Make a group button, white cards */
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head h2 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 22px !important; letter-spacing: -.5px !important;
+  text-transform: none !important; color: var(--arc-ink) !important; margin: 0 !important; white-space: nowrap;
+}
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head .play-btn {
+  flex-shrink: 0; white-space: nowrap; height: 44px; min-height: 44px; padding: 0 18px !important; border-radius: 22px !important;
+  background: var(--arc-green) !important; color: #fff !important; border: 0 !important; box-shadow: none !important; font-weight: 600 !important;
+  display: inline-flex !important; align-items: center; gap: 6px;
+}
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .venue-card { background: #fff !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head + div[style] { background: #fff; border-radius: 24px; color: var(--arc-mute); }
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head + div[style] > svg { display: block; margin: 0 auto 12px !important; }
+
+/* ── Match page (Arc): display-face titles, borderless round cards, a
+   white capsule for Live/Timeline, sentence-case status pill. ── */
+html.capacitor-native.look-arc .si-h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 26px !important; letter-spacing: -.6px !important; line-height: 1.1 !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .si-h2 { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 19px !important; letter-spacing: -.3px !important; text-transform: none !important; }
+html.capacitor-native.look-arc .si-card { border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .si-score .si-team-score { font-family: var(--arc-display) !important; }
+html.capacitor-native.look-arc .si-pill { border: 0 !important; border-radius: 14px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .si-pill.completed { background: #F1EEE7 !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .si-tabs { border: 0 !important; border-radius: 26px !important; padding: 5px !important; box-shadow: 0 1px 2px rgba(21,32,27,.05) !important; }
+html.capacitor-native.look-arc .si-tab { border-radius: 21px !important; min-height: 40px; font-weight: 600 !important; }
+html.capacitor-native.look-arc .si-tab.on { background: var(--arc-green) !important; }
+html.capacitor-native.look-arc .si-table th { text-transform: none !important; letter-spacing: 0 !important; color: var(--arc-mute) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .si-notes { border: 0 !important; border-radius: 20px !important; }
+html.capacitor-native.look-arc .si-input { border-radius: 22px !important; }
+html.capacitor-native.look-arc .si-btn { border-radius: 22px !important; }
+html.capacitor-native.look-arc .si-chip { border-radius: 18px !important; }
+html.capacitor-native.look-arc .vb-crest { border-radius: 20px !important; }
+
+/* ── /volleyball (Arc): the green top starts at a real title, carries the
+   search, and ends in the chip row's curve (was a bare band under chips). ── */
+html.capacitor-native.look-arc .vbp > .play-hero,
+html.capacitor-native.look-arc .vbp > .vbp-search { position: relative; isolation: isolate; }
+html.capacitor-native.look-arc .vbp > .play-hero::before,
+html.capacitor-native.look-arc .vbp > .vbp-search::before {
+  content: ""; position: absolute; z-index: -2; pointer-events: none;
+  top: -1px; bottom: -1px; left: -100vmax; right: -100vmax; background: var(--arc-green);
+}
+html.capacitor-native.look-arc .vbp > .play-hero { display: block !important; margin: 0 !important; padding: 20px 0 14px !important; }
+html.capacitor-native.look-arc .vbp > .play-hero h1 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 32px !important; letter-spacing: -.8px !important;
+  text-transform: none !important; color: #fff !important; margin: 0 !important; line-height: 1.05 !important;
+}
+html.capacitor-native.look-arc .vbp > .play-hero h1 em { font-style: italic; color: var(--arc-mint) !important; }
+html.capacitor-native.look-arc .vbp > .play-hero p { display: none !important; }
+html.capacitor-native.look-arc .vbp > .vbp-search { display: block; margin: 0 !important; padding: 0 0 14px !important; }
+html.capacitor-native.look-arc .vbp > .vbp-search input { border: 0 !important; border-radius: 24px !important; height: 48px; }
+html.capacitor-native.look-arc .vbp .vbp-sec h2 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.5px !important; text-transform: none !important; }
+/* the search is a white box itself: the title's green reaches down behind it */
+html.capacitor-native.look-arc .vbp > .vbp-search::before { display: none !important; }
+html.capacitor-native.look-arc .vbp > .play-hero::before { bottom: -64px !important; }
+html.capacitor-native.look-arc .vbp > .vbp-search {
+  display: flex !important; margin: 0 0 14px !important; padding: 0 16px !important; height: 48px;
+  border: 0 !important; border-radius: 24px !important; background: #fff !important;
+}
+html.capacitor-native.look-arc .vbp > .vbp-search input { height: auto; background: none !important; }
+
+/* ── Host a game (Arc): sentence-case title, round white venue cards with
+   the photo cut by the curve, a green Host pill. ── */
+html.capacitor-native.look-arc .play-wrap:has(> .play-hero + .pt-venue-grid) > .play-hero .play-eyebrow { display: none !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .pt-venue-grid) > .play-hero h1 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 30px !important; letter-spacing: -.7px !important;
+  text-transform: none !important; color: var(--arc-ink) !important; line-height: 1.08 !important;
+}
+html.capacitor-native.look-arc .play-wrap:has(> .pt-venue-grid) > .play-hero h1 em { font-style: italic; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .play-wrap:has(> .pt-venue-grid) > .play-hero p { color: var(--arc-mute) !important; opacity: 1 !important; }
+html.capacitor-native.look-arc .pt-venue-grid .venue-card {
+  border: 0 !important; border-radius: 26px 26px 26px 8px !important; box-shadow: 0 1px 2px rgba(21,32,27,.05) !important; overflow: hidden; background: #fff !important;
+}
+html.capacitor-native.look-arc .pt-venue-grid .venue-photo { position: relative; }
+html.capacitor-native.look-arc .pt-venue-grid .venue-photo::after {
+  content: ""; position: absolute; left: -1px; right: -1px; bottom: -1px; height: 26px; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 358 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34V12C110 34 250 36 358 0V34Z' fill='%23FFFFFF'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+html.capacitor-native.look-arc .pt-venue-grid .venue-info h3 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.4px !important; }
+html.capacitor-native.look-arc .pt-venue-grid .venue-tag { border: 0 !important; border-radius: 14px !important; background: var(--arc-tint) !important; color: var(--arc-deep) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .pt-venue-grid .venue-price { border-top-color: var(--arc-line) !important; align-items: center; }
+html.capacitor-native.look-arc .pt-venue-grid .venue-price .amt { font-family: var(--arc-display) !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pt-venue-grid .venue-price .go {
+  display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 20px;
+  background: var(--arc-green); color: #fff !important; font-weight: 600;
+}
+
+/* ── Smaller pages (Arc): Contact / Privacy / Terms, Account deletion,
+   Notifications, and Join's host box: display-face titles, no caps kickers,
+   borderless round cards. ── */
+html.capacitor-native.look-arc .play-wrap > .bk-panel { border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .play-wrap > .bk-panel > h1 {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 28px !important; letter-spacing: -.6px !important; color: var(--arc-ink) !important;
+}
+html.capacitor-native.look-arc .play-wrap > .bk-panel h2 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.3px !important; }
+html.capacitor-native.look-arc .play-wrap > .bk-panel input,
+html.capacitor-native.look-arc .play-wrap > .bk-panel textarea { border-radius: 16px !important; }
+html.capacitor-native.look-arc .play-wrap > .bk-panel button[type="submit"] { border-radius: 22px !important; min-height: 44px; }
+
+html.capacitor-native.look-arc .adp-eyebrow { display: none !important; }
+html.capacitor-native.look-arc .adp-hero h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; text-transform: none !important; }
+html.capacitor-native.look-arc .adp-sec-h { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.4px !important; text-transform: none !important; }
+html.capacitor-native.look-arc .adp-sec [class*="card"],
+html.capacitor-native.look-arc .adp-hero ~ * [class*="card"] { border: 0 !important; border-radius: 22px !important; box-shadow: none !important; }
+
+html.capacitor-native.look-arc .nt-h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 30px !important; letter-spacing: -.7px !important; text-transform: none !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .nt-empty { background: #fff; border-radius: 24px; padding: 36px 20px !important; margin-top: 8px; }
+
+html.capacitor-native.look-arc .disc-cta-inner {
+  background: #fff !important; border: 0 !important; border-radius: 26px 26px 26px 8px !important; box-shadow: none !important;
+}
+html.capacitor-native.look-arc .disc-cta-inner h2 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.6px !important; text-transform: none !important; font-size: 24px !important; }
+html.capacitor-native.look-arc .disc-cta-inner a { border-radius: 22px !important; min-height: 44px; }
+html.capacitor-native.look-arc .adp-fact,
+html.capacitor-native.look-arc .adp-table,
+html.capacitor-native.look-arc .adp-step,
+html.capacitor-native.look-arc .adp-note,
+html.capacitor-native.look-arc .adp-faq { border: 0 !important; border-radius: 22px !important; box-shadow: none !important; background: #fff !important; }
+html.capacitor-native.look-arc .adp-draft { border-radius: 18px !important; }
+
+/* ── Cricket match page (Arc): a real title, sentence-case labels instead
+   of small capitals, borderless round panels. ── */
+html.capacitor-native.look-arc .si-wrap > .ck-muted:first-of-type,
+html.capacitor-native.look-arc .si-back + .ck-muted {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 26px !important;
+  letter-spacing: -.6px !important; color: var(--arc-ink) !important; opacity: 1 !important; line-height: 1.1;
+}
+html.capacitor-native.look-arc .ck-match,
+html.capacitor-native.look-arc .ck-panel { border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .ck-sport,
+html.capacitor-native.look-arc .ck-label,
+html.capacitor-native.look-arc .ck-panel-head,
+html.capacitor-native.look-arc .ck-panel-head * {
+  text-transform: none !important; letter-spacing: 0 !important;
+}
+html.capacitor-native.look-arc .ck-sport { color: var(--arc-green) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .ck-label { color: var(--arc-mute) !important; font-weight: 500 !important; font-size: 13px !important; }
+html.capacitor-native.look-arc .ck-panel-head > :first-child { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 18px !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .ck-result { text-transform: none !important; letter-spacing: -.2px !important; font-family: var(--arc-display) !important; }
+html.capacitor-native.look-arc .ck-match-score,
+html.capacitor-native.look-arc .ck-big { font-family: var(--arc-display) !important; }
+html.capacitor-native.look-arc .ck-over-n { border-radius: 12px !important; }
+
+/* ── Squad page (Arc): round back pill, soft icon tile, display titles,
+   white cards for the chat and members, sentence-case role tag. ── */
+html.capacitor-native.look-arc .sq-page > .play-btn.ghost {
+  height: 44px; min-height: 44px; padding: 0 16px 0 12px !important; border: 0 !important; border-radius: 22px !important;
+  background: #fff !important; color: var(--arc-ink) !important; box-shadow: 0 1px 2px rgba(21,32,27,.05) !important; font-weight: 600 !important;
+}
+html.capacitor-native.look-arc .sq-icon { border: 0 !important; border-radius: 22px 22px 22px 8px !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .sq-h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; color: var(--arc-ink); }
+html.capacitor-native.look-arc .sq-h2 { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 20px !important; letter-spacing: -.4px !important; color: var(--arc-ink); }
+html.capacitor-native.look-arc .sq-page .venue-tag { border: 0 !important; border-radius: 14px !important; background: var(--arc-tint) !important; color: var(--arc-deep) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .sq-page .play-btn:not(.ghost) { border-radius: 22px !important; min-height: 44px; box-shadow: none !important; }
+html.capacitor-native.look-arc .sq-box { border: 0 !important; border-radius: 24px !important; background: #fff !important; }
+html.capacitor-native.look-arc .sq-members { background: #fff; border-radius: 24px; padding: 4px 14px; }
+html.capacitor-native.look-arc .sq-members > div { border-bottom-color: var(--arc-line) !important; }
+html.capacitor-native.look-arc .sq-members > div:last-child { border-bottom: 0 !important; }
+html.capacitor-native.look-arc .sq-role {
+  border: 0 !important; border-radius: 12px !important; padding: 4px 10px !important; font-size: 12px !important; font-weight: 600 !important;
+  background: var(--arc-tint) !important; color: var(--arc-green) !important; text-transform: lowercase; display: inline-block;
+}
+html.capacitor-native.look-arc .sq-role::first-letter { text-transform: uppercase; }
+
+/* ── Hosted game page (Arc): no blue caps kicker, sentence-case fact
+   labels, a white card with soft fact tiles. ── */
+html.capacitor-native.look-arc .pt-eyebrow { display: none !important; }
+html.capacitor-native.look-arc .pt-facts { border: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+html.capacitor-native.look-arc .pt-facts > * { border: 0 !important; background: #F6F3EC !important; border-radius: 18px !important; padding: 12px !important; }
+html.capacitor-native.look-arc .pt-fact-l { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .pt-share-btn { border: 0 !important; background: #fff !important; min-height: 40px; }
+html.capacitor-native.look-arc .pt-badge { border: 0 !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .pt-badge:empty { display: none !important; }
+html.capacitor-native.look-arc .pt-sec-t { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.3px !important; text-transform: none !important; }
+html.capacitor-native.look-arc .play-wrap:has(.pt-facts) h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; }
+html.capacitor-native.look-arc .play-wrap:has(.pt-facts) .bk-panel { border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+
+/* ── Public player card /p/ (Arc): no spaced-caps kickers, round buttons,
+   stats as white tiles, sentence-case labels. ── */
+html.capacitor-native.look-arc .pf-eyebrow { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; color: var(--arc-mute) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .pf-eyebrow .sep { display: inline-block; width: 4px !important; height: 4px; border-radius: 50%; background: var(--arc-mute); margin: 0 8px; vertical-align: middle; }
+html.capacitor-native.look-arc .pf-name { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -1px !important; }
+html.capacitor-native.look-arc .pf-btn { border-radius: 22px !important; min-height: 44px; border: 0 !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .pf-btn:not(.ghost) { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .pf-btn.ghost { background: #fff !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pf .frb-btn { border-radius: 22px !important; }
+html.capacitor-native.look-arc .pf-stats { border: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+html.capacitor-native.look-arc .pf-stat { border: 0 !important; background: #fff !important; border-radius: 20px !important; padding: 16px !important; }
+html.capacitor-native.look-arc .pf-stat-v { font-family: var(--arc-display) !important; font-weight: 700 !important; }
+html.capacitor-native.look-arc .pf-stat-l { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; color: var(--arc-mute) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .pf-sec-head { border: 0 !important; }
+html.capacitor-native.look-arc .pf-trustline { text-transform: none !important; letter-spacing: 0 !important; border: 0 !important; color: var(--arc-mute) !important; font-size: 13px !important; }
+
+/* ── Signed-in pages, matched from their code (Arc): My games, the game
+   page, Welcome, profile sub-pages. Same rules as everywhere: no spaced
+   caps, display-face titles, borderless round white cards, round buttons. ── */
+/* My games */
+html.capacitor-native.look-arc .mg-h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: -.7px !important; font-size: 30px !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .mg-eyebrow { display: none !important; }
+html.capacitor-native.look-arc .mg-tabs button { border: 0 !important; border-radius: 22px !important; background: #fff !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .mg-tabs button.on { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .mg-tabs button.on span { opacity: .8; }
+html.capacitor-native.look-arc .mg-card { border: 0 !important; border-radius: 24px 24px 24px 8px !important; background: #fff !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .mg-sport,
+html.capacitor-native.look-arc .mg-invites-t,
+html.capacitor-native.look-arc .mg-field label { text-transform: none !important; letter-spacing: 0 !important; opacity: 1 !important; color: var(--arc-mute) !important; font-weight: 500 !important; font-size: 12.5px !important; }
+html.capacitor-native.look-arc .mg-sport { color: var(--arc-green) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .mg-title { font-family: var(--arc-display) !important; letter-spacing: -.3px !important; }
+html.capacitor-native.look-arc .mg-invites { border-top-color: var(--arc-line) !important; }
+html.capacitor-native.look-arc .mg-btn { border-radius: 22px !important; }
+html.capacitor-native.look-arc .mg-btn.ghost { border: 0 !important; background: #F1EEE7 !important; }
+html.capacitor-native.look-arc .mg-pay-badge { border: 0 !important; border-radius: 12px !important; }
+html.capacitor-native.look-arc .mg-empty { border: 0 !important; background: #fff !important; border-radius: 24px !important; }
+html.capacitor-native.look-arc .mg-empty h3,
+html.capacitor-native.look-arc .mg-sheet h3 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.4px !important; }
+html.capacitor-native.look-arc .mg-sheet { background: #fff !important; color: var(--arc-ink) !important; border: 0 !important; border-radius: 28px 28px 0 0 !important; }
+html.capacitor-native.look-arc .mg-field input,
+html.capacitor-native.look-arc .mg-field select,
+html.capacitor-native.look-arc .mg-field textarea { border-radius: 16px !important; border-color: var(--arc-line) !important; background: #F6F3EC !important; }
+
+/* Game page */
+html.capacitor-native.look-arc .gm-eyebrow { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .gm-title { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.9px !important; }
+html.capacitor-native.look-arc .gm-trust,
+html.capacitor-native.look-arc .gm-tag,
+html.capacitor-native.look-arc .gm-demo { border: 0 !important; border-radius: 14px !important; background: var(--arc-tint) !important; color: var(--arc-deep) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html.capacitor-native.look-arc .gm-facts { border: 0 !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+html.capacitor-native.look-arc .gm-fact,
+html.capacitor-native.look-arc .gm-fact + .gm-fact { border: 0 !important; background: #fff !important; border-radius: 18px !important; padding: 12px !important; }
+html.capacitor-native.look-arc .gm-fact-l,
+html.capacitor-native.look-arc .gm-card-t { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; color: var(--arc-mute) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .gm-sec-t { font-family: var(--arc-display) !important; font-weight: 700 !important; border: 0 !important; }
+html.capacitor-native.look-arc .gm-num { display: none !important; }
+html.capacitor-native.look-arc .gm-card,
+html.capacitor-native.look-arc .gm-player,
+html.capacitor-native.look-arc .gm-mini { border: 0 !important; background: #fff !important; border-radius: 22px !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .gm-join-fee { font-family: var(--arc-display) !important; }
+html.capacitor-native.look-arc .gm-btn { border-radius: 24px !important; min-height: 48px; }
+html.capacitor-native.look-arc .gm-btn.ghost { border: 0 !important; background: #F1EEE7 !important; }
+html.capacitor-native.look-arc .gm-pay-b { border-radius: 18px !important; }
+html.capacitor-native.look-arc .gm-joined { border: 0 !important; border-radius: 24px !important; }
+html.capacitor-native.look-arc .gm-near { border-top-color: var(--arc-line) !important; }
+
+/* Welcome (role picker after sign-up) */
+html.capacitor-native.look-arc .wc-eyebrow { text-transform: none !important; letter-spacing: 0 !important; font-size: 14px !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .wc-title { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -1px !important; }
+html.capacitor-native.look-arc .wc-opt { border: 1.5px solid transparent !important; background: #fff !important; border-radius: 22px !important; }
+html.capacitor-native.look-arc .wc-opt.on { border-color: var(--arc-green) !important; background: var(--arc-tint) !important; }
+html.capacitor-native.look-arc .wc-ic { border-radius: 14px !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .wc-go { border-radius: 24px !important; min-height: 48px; background: var(--arc-green) !important; color: #fff !important; border: 0 !important; }
+
+/* Profile sub-pages: edit, security, verify phone, player page in a tournament */
+html.capacitor-native.look-arc .pf-card { border: 0 !important; border-radius: 24px !important; background: #fff !important; }
+html.capacitor-native.look-arc .pf-card-t { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.4px !important; }
+html.capacitor-native.look-arc .pf-in { border-radius: 16px !important; border-color: var(--arc-line) !important; background: #F6F3EC !important; }
+html.capacitor-native.look-arc .pf-in:focus { border-color: var(--arc-green) !important; background: #fff !important; }
+html.capacitor-native.look-arc .pf-danger-card { border-radius: 24px !important; }
+html.capacitor-native.look-arc .pf-danger-btn { border-radius: 22px !important; min-height: 44px; }
+html.capacitor-native.look-arc .pf-avatar { border-radius: 28px 28px 28px 8px !important; }
+html.capacitor-native.look-arc .pf-back { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ════════════════════════════════════════════════════════════════════
+   The rest of the app in Arc (2026-12-16): chat thread, offline, coupon,
+   hosted-game manage, tournament team/player pages, profile sub-pages,
+   scorer screens, the tournament form + control centre, and the three
+   consoles (Organize, Venue console /admin, Platform /platform).
+   Same voice: cream page, white borderless round cards, Bricolage titles,
+   no spaced capitals, round 44px+ controls, green only for actions.
+   ════════════════════════════════════════════════════════════════════ */
+html.capacitor-native.look-arc {
+  --arc-field: #F6F3EC;     /* input fill on white cards */
+}
+
+/* ── Chat thread (/messages/[id]) ── */
+html.capacitor-native.look-arc .dm-page { padding: 8px 12px 24px !important; }
+html.capacitor-native.look-arc .dm-thread {
+  border: 0 !important; border-radius: var(--arc-leaf) !important; background: #fff !important;
+  height: calc(100dvh - 230px) !important; min-height: 420px !important; box-shadow: 0 1px 2px rgba(21,32,27,.05);
+}
+html.capacitor-native.look-arc .dm-head { border-bottom: 1px solid var(--arc-line) !important; padding: 12px 14px !important; min-height: 64px; }
+html.capacitor-native.look-arc .dm-head a > div { width: 40px !important; height: 40px !important; background: var(--arc-green) !important; }
+html.capacitor-native.look-arc .dm-name { font-family: var(--arc-display); font-size: 17px !important; letter-spacing: -.3px; color: var(--arc-ink); }
+html.capacitor-native.look-arc .dm-e2e {
+  color: var(--arc-green) !important; opacity: 1 !important; background: var(--arc-tint); border-radius: 14px; padding: 5px 10px; font-weight: 600 !important; font-size: 12px !important;
+}
+html.capacitor-native.look-arc .dm-blocked { border-bottom-color: var(--arc-line) !important; color: var(--arc-mute) !important; background: var(--arc-field); }
+html.capacitor-native.look-arc .dm-list { background: var(--arc-cream); padding: 16px 12px 10px !important; gap: 8px !important; }
+html.capacitor-native.look-arc .dm-list > div[style*="margin: auto"],
+html.capacitor-native.look-arc .dm-list > div[style*="margin:auto"] { color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .dm-bubble {
+  background: #fff !important; color: var(--arc-ink) !important; font-size: 15px !important; line-height: 1.4 !important;
+  padding: 10px 14px !important; border-radius: 20px 20px 20px 6px !important; max-width: 78% !important;
+}
+html.capacitor-native.look-arc .dm-row.mine .dm-bubble { background: var(--arc-green) !important; color: #fff !important; border-radius: 20px 20px 6px 20px !important; }
+html.capacitor-native.look-arc .dm-retry { border-radius: 22px !important; min-height: 44px; padding: 0 18px !important; border: 0 !important; background: var(--arc-tint) !important; }
+html.capacitor-native.look-arc .dm-compose { border-top: 1px solid var(--arc-line) !important; padding: 10px !important; align-items: center; }
+html.capacitor-native.look-arc .dm-in { height: 48px; border: 0 !important; border-radius: 24px !important; background: var(--arc-field) !important; padding: 0 18px !important; font-size: 15px !important; }
+html.capacitor-native.look-arc .dm-send { width: 48px !important; height: 48px !important; min-height: 48px !important; border-radius: 24px !important; background: var(--arc-green) !important; }
+
+/* ── Offline ── */
+html.capacitor-native.look-arc .off-page { background: var(--arc-cream) !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .off-page img { border-radius: 22px 22px 22px 8px !important; }
+html.capacitor-native.look-arc .off-h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; }
+html.capacitor-native.look-arc .off-page p { color: var(--arc-mute); opacity: 1 !important; }
+html.capacitor-native.look-arc .off-btn { border-radius: 24px 24px 24px 8px !important; padding: 15px 30px !important; font-weight: 600 !important; }
+
+/* ── Coupon page (/[code]): green top ending in the curve, the card riding it. ── */
+html.capacitor-native.look-arc .cp {
+  position: relative; place-items: start center !important; padding: 34px 16px 40px !important;
+  background: linear-gradient(var(--arc-green) 0 230px, var(--arc-cream) 230px) !important;
+}
+html.capacitor-native.look-arc .cp::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 184px; height: 46px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 46' preserveAspectRatio='none'%3E%3Cpath d='M0 46V20C120 46 270 48 390 3V46Z' fill='%23F5F0E6'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+html.capacitor-native.look-arc .cp-card {
+  position: relative; margin-top: 60px; border: 0 !important; border-radius: var(--arc-leaf) !important;
+  background: #fff !important; color: var(--arc-ink) !important; box-shadow: var(--arc-lift) !important;
+}
+html.capacitor-native.look-arc .cp-kicker { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; font-size: 14px !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .cp-title { font-family: var(--arc-display); font-weight: 700 !important; letter-spacing: -1px; }
+html.capacitor-native.look-arc .cp-title span { color: var(--arc-green) !important; font-style: italic; font-weight: 500; }
+html.capacitor-native.look-arc .cp-at,
+html.capacitor-native.look-arc .cp-steps { color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .cp-at b { color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .cp-code { border: 2px dashed var(--arc-soft) !important; background: var(--arc-tint) !important; border-radius: 22px !important; }
+html.capacitor-native.look-arc .cp-code-label { text-transform: none !important; letter-spacing: 0 !important; color: var(--arc-mute) !important; font-weight: 500 !important; font-size: 13px !important; }
+html.capacitor-native.look-arc .cp-code-value { color: var(--arc-deep); }
+html.capacitor-native.look-arc .cp-copy { min-height: 44px; padding: 0 20px !important; border-radius: 22px !important; background: var(--arc-green) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .cp-fine { color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .cp-home { color: var(--arc-green) !important; font-weight: 600 !important; min-height: 44px; display: inline-flex !important; align-items: center; }
+
+/* ── Hosted game, manage (/play-together/[id]/manage) + its review sheets ── */
+html.capacitor-native.look-arc .pt-status-pill { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; font-size: 12.5px !important; border-radius: 14px !important; padding: 5px 12px !important; }
+html.capacitor-native.look-arc .play-wrap:has(.pt-players-list) .bk-panel h3 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.6px !important; }
+html.capacitor-native.look-arc .play-wrap:has(.pt-players-list) > div:first-child .bk-back,
+html.capacitor-native.look-arc .bk-back {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px !important;
+  border-radius: 22px !important; background: #fff !important; color: var(--arc-ink) !important; font-weight: 600 !important; text-decoration: none;
+}
+html.capacitor-native.look-arc .pt-players-list { border: 0 !important; background: #F6F3EC; border-radius: 20px; padding: 2px 14px; }
+html.capacitor-native.look-arc .pt-player-row { border-bottom-color: var(--arc-line) !important; min-height: 56px; }
+html.capacitor-native.look-arc .pt-player-row:last-child { border-bottom: 0 !important; }
+html.capacitor-native.look-arc .pt-player-name { font-weight: 600 !important; }
+html.capacitor-native.look-arc .pt-collect-btn { min-height: 40px; padding: 0 14px !important; border-radius: 20px !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .pt-collect-btn.on { background: var(--arc-green) !important; border-color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .pt-danger-box { border-radius: 22px !important; border: 0 !important; background: #FBEDE8 !important; }
+html.capacitor-native.look-arc .pt-danger-btn { min-height: 44px; border-radius: 22px !important; }
+html.capacitor-native.look-arc .pt-toast { border-radius: 22px !important; }
+html.capacitor-native.look-arc .pt-risk-box,
+html.capacitor-native.look-arc .pt-min-note { border-radius: 20px !important; }
+html.capacitor-native.look-arc .ptrm-card { border: 0 !important; border-radius: 28px 28px 28px 8px !important; background: #fff !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .ptrm-head { font-family: var(--arc-display); }
+html.capacitor-native.look-arc .ptrm-sec-t,
+html.capacitor-native.look-arc .ptrm-label { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; font-size: 13px !important; color: var(--arc-mute) !important; opacity: 1 !important; }
+html.capacitor-native.look-arc .ptrm-btn { min-height: 44px; border-radius: 22px !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .ptrm-btn.ok { background: var(--arc-green) !important; border-color: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .ptrm-select,
+html.capacitor-native.look-arc .ptrm-note { border-radius: 16px !important; }
+html.capacitor-native.look-arc .ptrm-shot { border-radius: 18px !important; }
+html.capacitor-native.look-arc .ptrm-x { width: 44px !important; height: 44px !important; border-radius: 22px !important; }
+
+/* ── Tournament team + player pages, profile sub-pages (pf-*): the /p/
+   rules above cover the hero and stats; these are the rest. ── */
+html.capacitor-native.look-arc .pf-meta { color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .pf-sec-num { display: none !important; }
+html.capacitor-native.look-arc .pf-sec-t { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.4px !important; text-transform: none !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pf-sec-count { border: 0 !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; border-radius: 12px !important; }
+html.capacitor-native.look-arc .pf-game { border: 0 !important; background: #fff !important; border-radius: 20px !important; margin-bottom: 8px; padding: 14px 16px !important; }
+html.capacitor-native.look-arc .pf-game-date,
+html.capacitor-native.look-arc .pf-game-t { text-transform: none !important; letter-spacing: 0 !important; }
+html.capacitor-native.look-arc .pf-game-date { color: var(--arc-mute) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .pf-game-v { font-family: var(--arc-display); font-weight: 700 !important; }
+html.capacitor-native.look-arc .pf-empty { border: 0 !important; background: #fff !important; border-radius: 22px !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .pf-hub-name { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; text-transform: none !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pf-lede { color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .pf-hub-tag { border: 0 !important; border-radius: 12px !important; padding: 8px 12px !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .pf-back {
+  padding: 0 16px 0 12px; border-radius: 22px; background: #fff; color: var(--arc-ink) !important; font-weight: 600; text-decoration: none; gap: 6px;
+}
+
+/* ── Consent (after Google/Apple sign-up): the auth rules carry the
+   canopy; the two buttons go round. ── */
+html.capacitor-native.look-arc .auth-alt { border-radius: 26px !important; min-height: 48px; }
+html.capacitor-native.look-arc .auth-link-btn { min-height: 44px; font-weight: 600 !important; }
+
+/* ── Scorer screens (score hub + console): the scorer's own tokens re-pointed
+   to Arc, then rounder keys and no spaced capitals. ── */
+html.capacitor-native.look-arc .si {
+  --si-surface: #FFFFFF;
+  --si-solid: #FFFFFF;
+  --si-surface-2: #F6F3EC;
+  --si-line: #EAE4D8;
+  --si-text: #15201B;
+  --si-text-2: #3E4843;
+  --si-text-3: #66706A;
+  --si-accent: #006241;
+  --si-live: #E0582A;
+}
+html.capacitor-native.look-arc .si-back {
+  min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: #fff; color: var(--arc-ink) !important;
+}
+html.capacitor-native.look-arc .si-label,
+html.capacitor-native.look-arc .si-fact .l,
+html.capacitor-native.look-arc .si-stat-label,
+html.capacitor-native.look-arc .si-h2h-l,
+html.capacitor-native.look-arc .si-key-btn.si-point small,
+html.capacitor-native.look-arc .si-key-btn.si-point i { text-transform: none !important; letter-spacing: 0 !important; }
+html.capacitor-native.look-arc .si-label,
+html.capacitor-native.look-arc .si-stat-label { color: var(--arc-mute) !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .si-key-btn { border: 0 !important; border-radius: 18px !important; background: #fff !important; box-shadow: 0 1px 2px rgba(21,32,27,.06); font-weight: 700 !important; }
+html.capacitor-native.look-arc .si-key-btn.score { background: var(--arc-green) !important; color: #fff !important; font-family: var(--arc-display); }
+html.capacitor-native.look-arc .si-key-btn.on { outline: 2px solid var(--arc-green) !important; background: var(--arc-tint) !important; }
+html.capacitor-native.look-arc .si-key-btn.warn { color: var(--arc-live) !important; }
+html.capacitor-native.look-arc .si-key-btn.si-point { border-radius: 26px 26px 26px 8px !important; }
+html.capacitor-native.look-arc .si-key-btn.si-point b { font-family: var(--arc-display); }
+html.capacitor-native.look-arc .si-big-btn { min-height: 52px; border-radius: 26px 26px 26px 8px !important; }
+html.capacitor-native.look-arc .si-btn.primary,
+html.capacitor-native.look-arc .si-big-btn.primary { background: var(--arc-green) !important; border-color: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .si-btn { min-height: 44px; }
+html.capacitor-native.look-arc .si-btn.small { min-height: 40px; }
+html.capacitor-native.look-arc .si-jersey { border-radius: 18px !important; }
+html.capacitor-native.look-arc .si-clock-main { font-family: var(--arc-display); }
+html.capacitor-native.look-arc .si-clock-input,
+html.capacitor-native.look-arc .si-search { border-radius: 22px !important; }
+html.capacitor-native.look-arc .si-sticky { border-radius: 24px 24px 0 0; }
+html.capacitor-native.look-arc .si-row { border-color: var(--arc-line) !important; }
+html.capacitor-native.look-arc .si-error { border-radius: 18px !important; }
+
+/* ── Tournament form (create/edit: /organize, /admin, /platform) ── */
+html.capacitor-native.look-arc .ev-card { border: 0 !important; border-radius: 24px !important; background: #fff !important; }
+html.capacitor-native.look-arc .ev-field label { opacity: 1 !important; color: var(--arc-mute) !important; font-size: 13px !important; }
+html.capacitor-native.look-arc .ev-field input,
+html.capacitor-native.look-arc .ev-field select,
+html.capacitor-native.look-arc .ev-field textarea {
+  min-height: 48px; border: 1.5px solid transparent !important; border-radius: 16px !important; background: var(--arc-field) !important; font-size: 15px !important;
+}
+html.capacitor-native.look-arc .ev-field input:focus,
+html.capacitor-native.look-arc .ev-field select:focus,
+html.capacitor-native.look-arc .ev-field textarea:focus { border-color: var(--arc-green) !important; background: #fff !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .ev-entry-toggle button { border: 1.5px solid transparent !important; border-radius: 20px !important; background: var(--arc-field) !important; min-height: 56px; }
+html.capacitor-native.look-arc .ev-entry-toggle button.on { border-color: var(--arc-green) !important; background: var(--arc-tint) !important; box-shadow: none !important; }
+html.capacitor-native.look-arc .ev-check { min-height: 44px; opacity: 1 !important; }
+html.capacitor-native.look-arc .ev-check input { accent-color: var(--arc-green); width: 20px; height: 20px; }
+html.capacitor-native.look-arc .ev-btn { min-height: 50px; border-radius: 25px 25px 25px 8px !important; font-weight: 600 !important; padding: 0 26px !important; }
+
+/* ── Tournament control centre (tc-*) ── */
+html.capacitor-native.look-arc .tc-card { border: 0 !important; border-radius: 24px !important; background: #fff !important; }
+html.capacitor-native.look-arc .tc-card-t { font-family: var(--arc-display) !important; font-weight: 700 !important; font-size: 18px !important; letter-spacing: -.3px; }
+html.capacitor-native.look-arc .tc-stat { border: 0 !important; border-radius: 20px !important; background: #fff !important; }
+html.capacitor-native.look-arc .tc-stat-l,
+html.capacitor-native.look-arc .tc-table th,
+html.capacitor-native.look-arc .tc-cell-l { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: 12.5px !important; opacity: 1 !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .tc-stat-v { font-family: var(--arc-display) !important; font-weight: 700 !important; }
+html.capacitor-native.look-arc .tc-chip { min-height: 40px; border: 0 !important; background: #fff !important; border-radius: 20px !important; }
+html.capacitor-native.look-arc .tc-card .tc-chip { background: var(--arc-field) !important; }
+html.capacitor-native.look-arc .tc-chip.on { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .tc-table th,
+html.capacitor-native.look-arc .tc-table td { border-color: var(--arc-line) !important; }
+html.capacitor-native.look-arc .tc-badge { border-radius: 12px !important; text-transform: none !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .tc-badge.live { background: var(--arc-live) !important; }
+html.capacitor-native.look-arc .tc-btn { min-height: 44px; border: 0 !important; background: var(--arc-field) !important; border-radius: 22px !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .tc-btn.primary { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .tc-btn.danger { background: #FBEDE8 !important; color: #C2401C !important; }
+html.capacitor-native.look-arc .tc-modal { border: 0 !important; border-radius: 28px 28px 28px 8px !important; background: #fff !important; }
+html.capacitor-native.look-arc .tc-empty { border: 0 !important; border-radius: 22px !important; background: #fff !important; }
+html.capacitor-native.look-arc .tc-step-btn,
+html.capacitor-native.look-arc .tc-teamselect-trigger,
+html.capacitor-native.look-arc .tc-teamselect-search { border-radius: 16px !important; min-height: 44px; }
+html.capacitor-native.look-arc .tc-teamselect-panel { border: 0 !important; border-radius: 22px !important; box-shadow: var(--arc-lift) !important; }
+html.capacitor-native.look-arc .tc-bulk { border-radius: 24px !important; }
+
+/* ── The consoles: Organize + Platform (.plt) and the Venue console (.adm).
+   Tokens first, so every shared rule follows; then the glows and
+   gradients of the "floodlit" polish layer are switched off. ── */
+html.capacitor-native.look-arc .adm,
+html.capacitor-native.look-arc .plt {
+  --a-bg: #F5F0E6; --a-panel: #FFFFFF; --a-panel-2: #F6F3EC;
+  --a-line: #EFEAE0; --a-line-2: #E3DDD0;
+  --a-text: #15201B; --a-dim: #66706A; --a-faint: #66706A;
+  --a-radius: 22px;
+  --a-disp: 'Bricolage Grotesque', Inter, system-ui, sans-serif;
+  background: var(--arc-cream) !important; color: var(--arc-ink) !important;
+}
+/* bars */
+html.capacitor-native.look-arc .plt-top,
+html.capacitor-native.look-arc .adm-mobilebar,
+html.capacitor-native.look-arc .adm-topbar {
+  background: var(--arc-green) !important; color: #fff !important; border: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html.capacitor-native.look-arc .adm-topbar h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; color: #fff !important; }
+html.capacitor-native.look-arc .adm-topbar-crumb { color: var(--arc-soft) !important; }
+html.capacitor-native.look-arc .adm-topbar-back,
+html.capacitor-native.look-arc .adm-mobilebar-btn {
+  width: 44px !important; height: 44px !important; border-radius: 22px !important; border: 0 !important;
+  background: rgba(255,255,255,.12) !important; color: #fff !important;
+}
+html.capacitor-native.look-arc .plt-k,
+html.capacitor-native.look-arc .adm-mobilebar .adm-brand-mark { border-radius: 50%; background: var(--arc-mint); padding: 4px; }
+html.capacitor-native.look-arc .plt-name,
+html.capacitor-native.look-arc .adm-mobilebar-brand span { font-family: var(--wordmark) !important; font-style: italic !important; font-weight: 800 !important; text-transform: uppercase; }
+html.capacitor-native.look-arc .plt-sub { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; opacity: 1 !important; color: var(--arc-soft); }
+/* the console nav on phones: a row of round glass pills */
+html.capacitor-native.look-arc .plt-nav { gap: 8px !important; padding-bottom: 4px !important; }
+html.capacitor-native.look-arc .plt-nav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 20px;
+  background: rgba(255,255,255,.12); color: #fff !important; opacity: 1 !important; font-weight: 600 !important;
+}
+html.capacitor-native.look-arc .plt-nav a:hover { background: rgba(255,255,255,.2); }
+/* the drawer */
+html.capacitor-native.look-arc .adm-side { background: #fff !important; box-shadow: 24px 0 60px -30px rgba(21,32,27,.4) !important; }
+html.capacitor-native.look-arc .adm-side-close { width: 44px !important; height: 44px !important; border-radius: 22px !important; border: 0 !important; }
+html.capacitor-native.look-arc .adm-brand-name { font-family: var(--wordmark) !important; font-style: italic !important; font-weight: 800 !important; text-transform: uppercase; }
+html.capacitor-native.look-arc .adm-brand-sub,
+html.capacitor-native.look-arc .adm-navlabel { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; }
+html.capacitor-native.look-arc .adm-navlink { min-height: 46px; border-radius: 23px !important; border: 0 !important; font-weight: 500; }
+html.capacitor-native.look-arc .adm-navlink:hover { transform: none !important; }
+html.capacitor-native.look-arc .adm-navlink.active { background: var(--arc-tint) !important; color: var(--arc-green) !important; font-weight: 600 !important; }
+html.capacitor-native.look-arc .adm-navlink.active::before { display: none !important; }
+html.capacitor-native.look-arc .adm-scrim { background: rgba(21,32,27,.35) !important; }
+/* page */
+html.capacitor-native.look-arc .plt-h1 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.8px !important; font-size: 28px !important; }
+html.capacitor-native.look-arc .plt-sub2 { color: var(--arc-mute); opacity: 1 !important; }
+html.capacitor-native.look-arc .plt-sec-t,
+html.capacitor-native.look-arc .adm-card-t,
+html.capacitor-native.look-arc .adm-empty h3 { font-family: var(--arc-display) !important; font-weight: 700 !important; letter-spacing: -.3px !important; }
+html.capacitor-native.look-arc .plt-stat,
+html.capacitor-native.look-arc .adm-stat,
+html.capacitor-native.look-arc .adm-card,
+html.capacitor-native.look-arc .adm-feat,
+html.capacitor-native.look-arc .adm-empty,
+html.capacitor-native.look-arc .dt {
+  background: #fff !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important;
+}
+html.capacitor-native.look-arc .adm-stat:hover,
+html.capacitor-native.look-arc .adm-feat:hover { transform: none !important; }
+html.capacitor-native.look-arc .adm-stat::after { display: none !important; }
+html.capacitor-native.look-arc .adm-stat-val,
+html.capacitor-native.look-arc .plt-stat-v {
+  font-family: var(--arc-display) !important; font-weight: 700 !important; color: var(--arc-ink) !important;
+  background: none !important; -webkit-text-fill-color: currentColor !important;
+}
+html.capacitor-native.look-arc .plt-stat-v.warn { color: #B45309 !important; }
+html.capacitor-native.look-arc .plt-stat-l,
+html.capacitor-native.look-arc .adm-stat-label,
+html.capacitor-native.look-arc .adm-table th,
+html.capacitor-native.look-arc .dt th,
+html.capacitor-native.look-arc .adm-table td::before {
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important;
+  opacity: 1 !important; color: var(--arc-mute) !important;
+}
+html.capacitor-native.look-arc .adm-feat-ic { border-radius: 16px !important; background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+/* tables (stacked cards on phones) */
+html.capacitor-native.look-arc .adm-table th { background: none !important; }
+html.capacitor-native.look-arc .adm-table tr:hover td,
+html.capacitor-native.look-arc .dt tbody tr:hover { background: none !important; }
+html.capacitor-native.look-arc .dt-bar,
+html.capacitor-native.look-arc .dt td,
+html.capacitor-native.look-arc .dt-pages,
+html.capacitor-native.look-arc .adm-table td { border-color: var(--arc-line) !important; }
+html.capacitor-native.look-arc .dt-search { background: var(--arc-field); border-radius: 22px; padding: 0 14px; min-height: 44px; opacity: 1 !important; }
+@media (max-width: 640px) {
+  html.capacitor-native.look-arc .adm-card:has(> .adm-table),
+  html.capacitor-native.look-arc .adm-card:has(> div > .adm-table) { background: none !important; padding: 0 !important; }
+  html.capacitor-native.look-arc .adm-table tr { border: 0 !important; background: #fff; border-radius: 22px 22px 22px 8px !important; padding: 14px 16px !important; }
+  html.capacitor-native.look-arc .adm-table td:first-child { font-family: var(--arc-display); font-weight: 700 !important; font-size: 16px !important; }
+}
+/* badges, buttons, chips, fields */
+html.capacitor-native.look-arc .adm-badge,
+html.capacitor-native.look-arc .dt-badge {
+  border: 0 !important; border-radius: 12px !important; box-shadow: none !important; backdrop-filter: none !important;
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; font-weight: 600 !important; padding: 4px 10px !important;
+}
+html.capacitor-native.look-arc .adm-badge.ok { background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .adm-badge.neutral { background: #F1EEE7 !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .adm-btn,
+html.capacitor-native.look-arc .dt-btn {
+  min-height: 44px; border: 0 !important; border-radius: 22px !important; box-shadow: none !important;
+  background: var(--arc-field) !important; color: var(--arc-ink) !important; font-weight: 600 !important; padding: 0 18px !important;
+}
+html.capacitor-native.look-arc .adm-btn.sm,
+html.capacitor-native.look-arc .dt-btn { min-height: 40px; padding: 0 14px !important; }
+html.capacitor-native.look-arc .adm-btn:hover { transform: none !important; }
+html.capacitor-native.look-arc .adm-btn.primary { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .adm-btn.ghost { background: transparent !important; }
+html.capacitor-native.look-arc .adm-btn.danger,
+html.capacitor-native.look-arc .dt-btn.bad { background: #FBEDE8 !important; color: #C2401C !important; }
+html.capacitor-native.look-arc .dt-btn.ok { background: var(--arc-tint) !important; color: var(--arc-green) !important; }
+html.capacitor-native.look-arc .adm-chip { min-height: 40px; border: 0 !important; border-radius: 20px !important; background: var(--arc-field) !important; display: inline-flex; align-items: center; }
+html.capacitor-native.look-arc .adm-chip.on { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .adm-label { color: var(--arc-mute) !important; font-weight: 500 !important; font-size: 13px !important; }
+html.capacitor-native.look-arc .adm-input,
+html.capacitor-native.look-arc .adm-select,
+html.capacitor-native.look-arc .adm-textarea {
+  min-height: 48px; border: 1.5px solid transparent !important; border-radius: 16px !important; background: var(--arc-field) !important; color: var(--arc-ink) !important; font-size: 15px !important;
+}
+html.capacitor-native.look-arc .adm input:focus,
+html.capacitor-native.look-arc .adm select:focus,
+html.capacitor-native.look-arc .adm textarea:focus,
+html.capacitor-native.look-arc .plt input:focus,
+html.capacitor-native.look-arc .plt select:focus { border-color: var(--arc-green) !important; box-shadow: none !important; background: #fff !important; }
+html.capacitor-native.look-arc .adm-cal-block { border-radius: 12px !important; }
+html.capacitor-native.look-arc .adm-cal-hour { text-transform: none !important; letter-spacing: 0 !important; }
+html.capacitor-native.look-arc .adm-heat-cell { border-radius: 6px !important; }
+html.capacitor-native.look-arc .adm-body > * { animation: none !important; }
+
+/* pf stats are tiles in Arc: drop the web's hairline dividers between them. */
+html.capacitor-native.look-arc .pf-stat::before { display: none !important; }
+html.capacitor-native.look-arc .pf-eyebrow { gap: 0 !important; }
+/* Venue console: one green bar (the menu bar); the page title sits on cream. */
+html.capacitor-native.look-arc .adm-topbar { background: var(--arc-cream) !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .adm-topbar h1 { color: var(--arc-ink) !important; font-size: 26px !important; letter-spacing: -.6px !important; }
+html.capacitor-native.look-arc .adm-topbar-crumb { color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .adm-topbar-back { background: #fff !important; color: var(--arc-ink) !important; }
+html.capacitor-native.look-arc .pt-players-list { display: block !important; }
+html.capacitor-native.look-arc .pt-player-row { background: none !important; border: 0 !important; border-bottom: 1px solid var(--arc-line) !important; border-radius: 0 !important; padding: 10px 0 !important; margin: 0 !important; }
+
+/* Narrow phones (≤360px): the hint wraps instead of pushing "Show grounds" off the card. */
+@media (max-width: 360px) {
+  .arc-sentence { padding: 14px 14px; }
+  .arc-sentence-f > span { white-space: normal; min-width: 0; font-size: 12px; line-height: 1.3; }
+  .arc-sentence-go { padding: 0 14px; }
+}
+
+/* Chat tabs: three equal shares of the capsule, never wider than it. */
+html.capacitor-native.look-arc .chat-tabs { display: flex !important; width: 100%; box-sizing: border-box; }
+html.capacitor-native.look-arc .chat-tab {
+  flex: 1 1 0 !important; min-width: 0; padding: 0 6px !important; gap: 6px !important;
+  font-size: 14px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.capacitor-native.look-arc .chat-tab svg { flex-shrink: 0; }
+/* Narrow phones: the words alone, the icons give way. */
+@media (max-width: 370px) {
+  html.capacitor-native.look-arc .chat-tab svg { display: none; }
+  html.capacitor-native.look-arc .chat-tab { font-size: 13.5px !important; }
+}
+
+/* Groups / Players heading row: the title may wrap, the button never leaves the screen. */
+html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head h2 { white-space: normal !important; min-width: 0; line-height: 1.1 !important; }
+@media (max-width: 370px) {
+  html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head h2 { font-size: 19px !important; }
+  html.capacitor-native.look-arc .play-wrap:has(> .chat-tabs) .play-sec-head .play-btn { padding: 0 14px !important; font-size: 13.5px !important; }
+}
+
+/* Small phones (≤370px): the nav capsule keeps all five tabs inside it. */
+@media (max-width: 370px) {
+  html.capacitor-native.look-arc .dock { left: 10px !important; right: 10px !important; padding: 0 6px !important; }
+  html.capacitor-native.look-arc .dock-item { width: 44px !important; height: 44px !important; }
+  html.capacitor-native.look-arc .dock-item.active { padding: 0 14px 0 12px !important; gap: 6px !important; }
+  html.capacitor-native.look-arc .dock-item.active .dock-label { font-size: 13.5px !important; }
+}
+
+/* Small phones (≤370px): the header's Sign in becomes a round icon so the
+   city fits; the Tournaments title shrinks and Organize keeps only its icon. */
+@media (max-width: 370px) {
+  html.capacitor-native.look-arc .ah-signin { width: 44px !important; padding: 0 !important; justify-content: center !important; }
+  html.capacitor-native.look-arc .ah-signin span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html.capacitor-native.look-arc .ev-app .ac-head h1 { font-size: 25px !important; letter-spacing: -.6px !important; min-width: 0; }
+  html.capacitor-native.look-arc .ev-app .ac-btn.dark span.arc-only { display: none !important; }
+  html.capacitor-native.look-arc .ev-app .ac-btn.dark { width: 44px !important; padding: 0 !important; justify-content: center; }
+}
+
+/* Auth fields in the app (both looks): the raised label stays in sentence
+   case and stops before the Mobile/Email badge; typed text never runs
+   under the badge either. */
+html.capacitor-native .afield-input:focus + .afield-label,
+html.capacitor-native .afield-input:not(:placeholder-shown) + .afield-label {
+  text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important;
+  transform: translateY(-12px) scale(.8) !important; color: var(--arc-green, #006241) !important;
+}
+html.capacitor-native .afield-label { max-width: calc(100% - 140px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.capacitor-native .afield-input:focus + .afield-label,
+html.capacitor-native .afield-input:not(:placeholder-shown) + .afield-label { max-width: calc((100% - 150px) / .8); }
+html.capacitor-native .afield:has(.ident-badge) .afield-input { padding-right: 104px !important; }
+html.capacitor-native .ident-badge {
+  border: 0 !important; border-radius: 12px !important; padding: 4px 9px !important;
+  text-transform: none !important; letter-spacing: 0 !important; font-size: 12px !important; font-weight: 600 !important;
+}
+html.capacitor-native .ident-badge.email,
+html.capacitor-native .ident-badge.mobile { background: #E3F0E8 !important; color: #006241 !important; }
+
+/* Small phones (≤370px), signed in: back + photo + three buttons leave the
+   city too little room, so everything in the bar steps down to 38px. */
+@media (max-width: 370px) {
+  html.capacitor-native.look-arc .ah-in { padding-left: 12px !important; padding-right: 12px !important; gap: 8px !important; }
+  html.capacitor-native.look-arc .ah-r { gap: 6px !important; }
+  html.capacitor-native.look-arc .ah-btn,
+  html.capacitor-native.look-arc .ah .notif-wrap.inline .notif-btn,
+  html.capacitor-native.look-arc .ah-navback,
+  html.capacitor-native.look-arc .ah-av { width: 38px !important; height: 38px !important; min-width: 38px; }
+  html.capacitor-native.look-arc .ah-signin { height: 38px !important; width: 38px !important; }
+  html.capacitor-native.look-arc .ah-hi { white-space: nowrap !important; font-size: 11.5px !important; }
+  html.capacitor-native.look-arc .ah-pick { font-size: 14.5px !important; }
+}
+@media (max-width: 370px) {
+  /* the "Playing near" kicker stays one line; the city name gets the room */
+  html.capacitor-native.look-arc .ah-txt::before,
+  html.capacitor-native.look-arc .ah-city::before { white-space: nowrap; font-size: 11px !important; }
+  html.capacitor-native.look-arc .ah-txt { flex: 1 1 auto; min-width: 72px; }
+  html.capacitor-native.look-arc .ah-pick svg:last-child { width: 14px; }
+}
+@media (max-width: 340px) {
+  /* tiny phones: Organize lives on the Tournaments page; the city gets the room */
+  html.capacitor-native.look-arc .ah-r .ah-btn[aria-label="Organize a tournament"] { display: none !important; }
+}
+html.capacitor-native .afield-tick { background: #006241 !important; color: #fff !important; }
+
+/* Squad chat compose: the box can shrink, so Send always fits (both looks). */
+html.capacitor-native .sq-compose { align-items: center; }
+html.capacitor-native .sq-in { min-width: 0; }
+html.capacitor-native.look-arc .sq-in { height: 48px; border: 0 !important; border-radius: 24px !important; background: var(--arc-field) !important; padding: 0 18px !important; font-size: 15px !important; }
+html.capacitor-native.look-arc .sq-send { width: 48px !important; height: 48px; border-radius: 24px !important; }
+
+/* My games tabs: one row that scrolls sideways instead of running off the screen. */
+html.capacitor-native.look-arc .mg-tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 8px; margin-right: -16px !important; padding-right: 16px; }
+html.capacitor-native.look-arc .mg-tabs::-webkit-scrollbar { display: none; }
+html.capacitor-native.look-arc .mg-tabs button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
+
+/* Profile › App look: the label stays on one line. */
+
+/* Notifications: date headings in sentence case, not spaced capitals. */
+html.capacitor-native.look-arc .nt-group-h {
+  text-transform: none !important; letter-spacing: 0 !important; font-family: var(--arc-display) !important;
+  font-size: 16px !important; font-weight: 700 !important; color: var(--arc-ink) !important; opacity: 1 !important;
+}
+html.capacitor-native.look-arc .nt-group-h::first-letter { text-transform: uppercase; }
+html.capacitor-native.look-arc .nt-tab { min-height: 40px; padding: 0 14px !important; border: 0 !important; background: #fff !important; font-weight: 600 !important; font-size: 13.5px !important; }
+html.capacitor-native.look-arc .nt-tab.on { background: var(--arc-green) !important; color: #fff !important; }
+html.capacitor-native.look-arc .nt-tab-n { opacity: .7; }
+
+/* Consoles on phones: no shouted kickers, title rows that fit. */
+html.capacitor-native.look-arc .adm-topbar-crumb { text-transform: lowercase !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-family: Inter, sans-serif !important; }
+html.capacitor-native.look-arc .adm-topbar-crumb::first-letter { text-transform: uppercase; }
+html.capacitor-native.look-arc .adm-topbar { gap: 10px; }
+html.capacitor-native.look-arc .adm-topbar-l { min-width: 0; }
+html.capacitor-native.look-arc .adm-topbar .adm-btn,
+html.capacitor-native.look-arc .adm-between > .adm-btn { white-space: nowrap; flex-shrink: 0; }
+html.capacitor-native.look-arc .tc-table.stk td::before { text-transform: none !important; letter-spacing: 0 !important; font-size: 12.5px !important; font-weight: 500 !important; opacity: 1 !important; color: var(--arc-mute) !important; }
+html.capacitor-native.look-arc .ev-card > div[style*="uppercase"] {
+  text-transform: none !important; letter-spacing: -.3px !important; opacity: 1 !important; font-size: 18px !important;
+  font-family: var(--arc-display); font-weight: 700 !important; color: var(--arc-ink);
+}
+@media (max-width: 430px) {
+  html.capacitor-native.look-arc .adm-topbar h1 { font-size: 22px !important; line-height: 1.1; }
+  html.capacitor-native.look-arc .adm-topbar .adm-btn { padding: 0 14px !important; min-height: 40px; }
+  html.capacitor-native.look-arc .adm-between:has(> div > .plt-h1) { flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+  html.capacitor-native.look-arc .adm-between:has(> div > .plt-h1) > div { flex: 1 1 100%; }
+  html.capacitor-native.look-arc .plt-h1 { font-size: 26px !important; }
+}
+/* the crumb can carry a venue name: capitalise words rather than lowercasing a name */
+html.capacitor-native.look-arc .adm-topbar-crumb { text-transform: capitalize !important; }
+
+/* ── Status bar cover (all pages, in the app) ──
+   The top bar scrolls away with the page, and nothing sat behind the
+   iPhone's clock/battery, so page content showed through under them. */
+html.capacitor-native.look-arc body::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 450;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--arc-cream);
+  pointer-events: none;
+}
+
+/* ── Player card (/p/username) on phones ──
+   Avatar sat under the name like a stray tile, the four buttons wrapped
+   into mismatched sizes with Block/Report jammed against them, the gaps
+   between blocks were desktop-sized, and the empty "Recent games" text
+   touched its card's edge. */
+@media (max-width: 780px) {
+  html.capacitor-native.look-arc .pf-hero { flex-direction: column-reverse !important; gap: 12px !important; }
+  html.capacitor-native.look-arc .pf-avatar { width: 64px !important; height: 64px !important; font-size: 26px !important; border-radius: 20px !important; }
+  html.capacitor-native.look-arc .pf-eyebrow { margin-bottom: 10px !important; }
+  html.capacitor-native.look-arc .pf-meta { margin-top: 6px !important; }
+  html.capacitor-native.look-arc .pf-actions {
+    display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; margin: 20px 0 0 !important;
+  }
+  html.capacitor-native.look-arc .pf-actions > div { display: flex; gap: 8px; }
+  html.capacitor-native.look-arc .pf-actions .pf-btn,
+  html.capacitor-native.look-arc .pf-actions .frb-btn {
+    width: 100%; height: 48px; min-height: 48px; margin: 0 !important; padding: 0 12px !important;
+    display: inline-flex !important; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 24px !important; border: 0 !important; box-sizing: border-box;
+    font-size: 15px !important; font-weight: 700 !important; white-space: nowrap; line-height: 1;
+  }
+  html.capacitor-native.look-arc .pf-actions .frb-btn:not(.ghost) { background: var(--arc-green) !important; color: #fff !important; }
+  html.capacitor-native.look-arc .pf-actions .frb-btn.ghost { background: #fff !important; color: var(--arc-ink) !important; }
+  html.capacitor-native.look-arc .pf-mod { margin: 14px 0 0 !important; gap: 22px !important; }
+  html.capacitor-native.look-arc .pf-stats { margin-top: 24px !important; }
+  html.capacitor-native.look-arc .pf-sec { margin-top: 32px !important; }
+  html.capacitor-native.look-arc .pf-empty { padding: 20px !important; }
+}

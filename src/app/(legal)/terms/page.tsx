@@ -232,6 +232,16 @@ export default function TermsOfServicePage() {
               party&apos;s rights or contain unlawful material.
             </p>
             <p>
+              <b>Community standards: zero tolerance.</b> Sportonica has no tolerance for objectionable
+              content or abusive users. You must not post or send anything that is hateful, harassing,
+              threatening, sexually explicit, violent, discriminatory, or otherwise offensive, in chat,
+              messages, names, bios, team names, or anywhere else on Sportonica. We filter objectionable
+              language automatically. You can report any message, player, or group, and block anyone so
+              you no longer see their messages. We review reports and act on them within 24 hours,
+              removing the content and suspending or removing the account of anyone who breaks these
+              standards.
+            </p>
+            <p>
               Any violation of these Terms or our other policies terminates the permission/consent granted
               to you, and we may, at our sole discretion, suspend or terminate your registration. Such a
               decision is final and binding.

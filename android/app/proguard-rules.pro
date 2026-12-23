@@ -19,3 +19,14 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor reads each plugin's @CapacitorPlugin / @Permission annotations
+# by reflection (permission aliases, callbacks). With R8 on, its bundled
+# consumer rules keep the plugin classes but not the annotation types, so
+# their members get renamed and PushNotifications.checkPermissions()
+# resolves to undefined — PushBridge then never registers for push.
+# Keep the Capacitor bridge and its annotations intact.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class com.getcapacitor.** { *; }
+-keep interface com.getcapacitor.** { *; }
+-keep @interface com.getcapacitor.** { *; }

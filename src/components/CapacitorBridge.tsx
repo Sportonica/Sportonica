@@ -30,30 +30,54 @@ export default function CapacitorBridge() {
   const router = useRouter();
 
   useEffect(() => {
+    // Local development only: open any page with ?app=1 to preview the
+    // app look in a desktop browser (?app=0 turns it off). Never in production.
+    if (process.env.NODE_ENV === "development") {
+      const p = new URLSearchParams(window.location.search).get("app");
+      if (p === "1") sessionStorage.setItem("dev-app-look", "1");
+      if (p === "0") sessionStorage.removeItem("dev-app-look");
+      if (sessionStorage.getItem("dev-app-look") === "1") {
+        document.documentElement.classList.add("capacitor-native", "look-arc");
+      }
+    }
     if (!Capacitor.isNativePlatform()) return;
 
     // Scopes the "kill every webpage tell" rules in globals.css (tap
     // highlight, long-press callout, overscroll bounce) to the native
     // app only — the website keeps normal browser behavior.
-    document.documentElement.classList.add("capacitor-native");
+    document.documentElement.classList.add("capacitor-native", "look-arc");
 
     // Same reasoning, same native-only scope: a real app's layout doesn't
     // pinch-zoom or pan like a webpage. layout.tsx's viewport export sets
     // initialScale for everyone (web needs pinch-zoom for accessibility —
     // WCAG 1.4.4 — so it can't be disabled there); overwrite the rendered
     // <meta name="viewport"> tag's content here, native-only, once mounted.
-    const viewportMeta = document.querySelector('meta[name="viewport"]');
-    if (viewportMeta) {
-      viewportMeta.setAttribute(
-        "content",
-        "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-      );
-    }
+    // Next re-renders the head on client navigation and can put the web
+    // viewport back, after which iOS zooms in on any input under 16px
+    // (the Players search did) and the page stays zoomed and cut off.
+    // Re-apply it whenever the head changes.
+    const NATIVE_VIEWPORT =
+      "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+    const lockViewport = () => {
+      document.querySelectorAll('meta[name="viewport"]').forEach((m) => {
+        if (m.getAttribute("content") !== NATIVE_VIEWPORT) m.setAttribute("content", NATIVE_VIEWPORT);
+      });
+    };
+    lockViewport();
+    const headObserver = new MutationObserver(lockViewport);
+    headObserver.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
 
     // launchAutoHide is off (capacitor.config.ts) specifically so this
     // fires once this component — meaning the remote page — has actually
     // mounted, rather than a fixed timer that risks a blank-white gap on
     // a slow connection or hanging around too long on a fast one.
+    // Start the app-open intro (layout.tsx / globals.css) as the native
+    // splash lifts, then take the layer away once it has run.
+    const html = document.documentElement;
+    if (html.classList.contains("intro-on")) {
+      html.classList.add("intro-go");
+      window.setTimeout(() => html.classList.remove("intro-on", "intro-go"), 1700);
+    }
     SplashScreen.hide().catch(() => {});
 
     syncStatusBar();
@@ -82,7 +106,21 @@ export default function CapacitorBridge() {
       Browser.close().catch(() => {});
       try {
         const url = new URL(event.url);
-        router.push(`${url.pathname}${url.search}${url.hash}`);
+        // sportonica://auth/callback?… parses with "auth" as the host, so
+        // put it back in front of the path.
+        const pathname = url.protocol === "sportonica:" ? `/${url.host}${url.pathname}` : url.pathname;
+        // app=ios makes /auth/callback hand off to the app instead of
+        // signing in (see route.ts). Here, inside the app, drop it so the
+        // callback does the real exchange.
+        url.searchParams.delete("app");
+        const path = `${pathname}${url.search}${url.hash}`;
+        // /auth/callback is a route handler that sets the session cookie
+        // and redirects. A client-side router.push lands on the router's
+        // cached, signed-out render of the destination, so the app looked
+        // signed out until it was reopened. A full load renders the
+        // destination with the new session.
+        if (pathname.startsWith("/auth/")) window.location.assign(path);
+        else router.push(path);
       } catch {
         // Not a URL we can parse into an in-app route — ignore rather
         // than crash the listener.
@@ -101,6 +139,7 @@ export default function CapacitorBridge() {
     });
 
     return () => {
+      headObserver.disconnect();
       urlSub.then((s) => s.remove());
       backSub.then((s) => s.remove());
       resumeSub.then((s) => s.remove());

@@ -1,3 +1,4 @@
+import { myBlockedIds } from "@/lib/blocking/queries";
 import { cache } from "react";
 import { createClient, getUser } from "@/lib/supabase/server";
 
@@ -124,13 +125,17 @@ export async function getSquadMessages(squadId: string): Promise<ChatMessage[]> 
     .order("created_at", { ascending: true })
     .limit(200);
   if (!data?.length) return [];
+  // Hide people the viewer has blocked (App Store 1.2).
+  const blocked = new Set(await myBlockedIds());
+  const rows = blocked.size ? data.filter((m) => !blocked.has(m.user_id)) : data;
+  if (!rows.length) return [];
 
-  const ids = [...new Set(data.map((m) => m.user_id))];
+  const ids = [...new Set(rows.map((m) => m.user_id))];
   const { data: profiles } = await sb
     .from("profiles").select("id, full_name, name, username, avatar_url").in("id", ids);
   const pMap = new Map((profiles ?? []).map((p) => [p.id, p]));
 
-  return data.map((m) => {
+  return rows.map((m) => {
     const p = pMap.get(m.user_id);
     return {
       ...m,

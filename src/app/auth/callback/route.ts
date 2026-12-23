@@ -12,6 +12,20 @@ export async function GET(request: Request) {
   const next = safeRedirect(url.searchParams.get("next"));
   const origin = url.origin;
 
+  // iOS app sign-in (GoogleButton / AppleButton add app=ios). This page
+  // is meant to reopen the app as a Universal Link, but iOS only does
+  // that after a tap: Apple's form-post redirect lands here inside the
+  // Safari sheet instead, where the PKCE verifier cookie (stored in the
+  // app's WebView) is missing, so the exchange would fail. Don't try:
+  // hand the untouched query back to the app via sportonica://, and
+  // CapacitorBridge.tsx loads /auth/callback in the WebView without
+  // app=ios, where the exchange works.
+  if (url.searchParams.get("app") === "ios") {
+    const params = new URLSearchParams(url.searchParams);
+    params.delete("app");
+    return appHandoff(`sportonica://auth/callback?${params.toString()}`);
+  }
+
   // A broken or expired reset link lands on "Forgot password" with an
   // explanation rather than on the login page.
   const failed = (reason: string) =>
@@ -25,10 +39,18 @@ export async function GET(request: Request) {
   }
 
   const sb = await createClient();
-  const { error } = await sb.auth.exchangeCodeForSession(code);
+  const { data: exchanged, error } = await sb.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("[auth/callback] exchange failed:", error.message);
     return failed("signin_failed");
+  }
+
+  // Sign in with Apple: keep Apple's refresh token so deleting the account
+  // can revoke it (db/apple_signin_tokens.sql). Supabase only shows it now.
+  const appleToken = exchanged.session?.provider_refresh_token;
+  if (appleToken && exchanged.user?.app_metadata?.provider === "apple") {
+    const { error: saveErr } = await sb.rpc("save_my_apple_token", { p_token: appleToken });
+    if (saveErr) console.error("[auth/callback] apple token not saved:", saveErr.message);
   }
 
   const { data: { user } } = await sb.auth.getUser();
@@ -72,4 +94,40 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.redirect(`${origin}${next}`);
+}
+
+// A plain page (no scripts: the CSP allows none inline) that sends the
+// Safari sheet to the app's sportonica:// scheme straight away, with a
+// button for when iOS asks first or the redirect is blocked.
+function appHandoff(target: string) {
+  const href = target.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=${href}">
+<title>Back to Sportonica</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #F2EDE6; color: #15201B; font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { text-align: center; padding: 32px 24px; max-width: 360px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 0 0 24px; color: #5b6660; }
+  a { display: inline-block; background: #0F6B45; color: #fff; text-decoration: none;
+    font-weight: 600; padding: 14px 28px; border-radius: 999px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Back to the app</h1>
+  <p>Finishing sign-in in Sportonica.</p>
+  <a href="${href}">Open Sportonica</a>
+</main>
+</body>
+</html>`;
+  return new NextResponse(html, {
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  });
 }

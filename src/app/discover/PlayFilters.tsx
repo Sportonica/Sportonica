@@ -86,6 +86,25 @@ export default function PlayFilters({
 
   return (
     <div className="pf" ref={boxRef}>
+      {/* App only: sport chips with a dark filter button, in place of the
+          bar below (globals.css hides the bar in the app). */}
+      <div className="app-only app-search">
+        <div className="app-chips app-chips-inline" role="group" aria-label="Sport">
+          <button className={!sport ? "on" : ""} onClick={() => setSport(null)}>All</button>
+          {sports.map((sp) => (
+            <button key={sp} className={sport === sp ? "on" : ""} onClick={() => setSport(sp)}>{sp}</button>
+          ))}
+        </div>
+        <button
+          className={`app-search-filter${n ? " lit" : ""}`}
+          onClick={() => { setOpen((v) => !v); setSportOpen(false); }}
+          aria-label={n ? `Filters, ${n} on` : "Filters"}
+        >
+          <SlidersHorizontal size={19} />
+          {n > 0 && <span className="app-search-n">{n}</span>}
+        </button>
+      </div>
+
       {/* Sport · Area · Filters · Find — one row, in the order people think. */}
       <div className="pf-search">
         <div className="pf-seg sport">
@@ -159,6 +178,14 @@ export default function PlayFilters({
 
       {open && (
         <div className="pf-panel">
+          <div className="app-only pf-g">
+            <p className="pf-gt"><Clock size={13} />Time</p>
+            <div className="pf-step-box">
+              <button onClick={() => bumpTime(-1)} disabled={value.time == null} aria-label="Earlier time"><Minus size={14} /></button>
+              <span className={`pf-step-v ${value.time == null ? "ph" : ""}`}>{value.time == null ? "Any time" : timeLabel(value.time)}</span>
+              <button onClick={() => bumpTime(1)} disabled={value.time != null && value.time >= TIME_MAX} aria-label="Later time"><Plus size={14} /></button>
+            </div>
+          </div>
           {formats.length > 0 && (
             <Group icon={<Volleyball size={13} />} title={`${sport} format`}>
               {formats.map((f) => (

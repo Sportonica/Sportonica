@@ -33,7 +33,7 @@ export default function MemberManager({
   return (
     <>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "34px 0 14px" }}>
-        <h2 style={{ fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 800, margin: 0 }}>
+        <h2 className="sq-h2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 800, margin: 0 }}>
           Members <span style={{ opacity: 0.4, fontWeight: 500 }}>({members.length})</span>
         </h2>
         {isCreator && (
@@ -43,7 +43,7 @@ export default function MemberManager({
         )}
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className="sq-members" style={{ display: "flex", flexDirection: "column" }}>
         {members.map((m) => (
           <div key={m.user_id}
             style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 6px", borderBottom: "1px solid var(--line)" }}>
@@ -56,7 +56,7 @@ export default function MemberManager({
             </ProfileLink>
 
             {m.role === "admin" ? (
-              <span style={{ fontSize: 10.5, fontWeight: 700, color: accentColor, border: `1px solid ${accentColor}55`, background: `${accentColor}14`, padding: "3px 9px", borderRadius: 6 }}>ADMIN</span>
+              <span className="sq-role" style={{ fontSize: 10.5, fontWeight: 700, color: accentColor, border: `1px solid ${accentColor}55`, background: `${accentColor}14`, padding: "3px 9px", borderRadius: 6 }}>ADMIN</span>
             ) : isCreator && m.user_id !== meId ? (
               <button onClick={() => remove(m.user_id)} disabled={pending}
                 title="Remove from squad"

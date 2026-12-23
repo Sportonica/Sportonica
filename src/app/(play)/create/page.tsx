@@ -15,12 +15,13 @@ export const metadata: Metadata = {
 export default async function CreatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ sport?: string }>;
+  searchParams: Promise<{ sport?: string; q?: string; date?: string }>;
 }) {
-  const [{ sport }, venues, offers] = await Promise.all([
+  const [{ sport, q, date }, venues, offers] = await Promise.all([
     searchParams,
     browseVenues(),
     getLiveOffers(),
   ]);
-  return <MosaicGrid venues={venues} offers={offers} initialSport={resolveSportParam(sport)} />;
+  return <MosaicGrid venues={venues} offers={offers} initialSport={resolveSportParam(sport)} initialText={typeof q === "string" ? q.slice(0, 80) : ""}
+    initialDate={typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined} />;
 }

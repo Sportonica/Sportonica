@@ -13,6 +13,12 @@
 }
 @import "tailwindcss";
 
+/* Tailwind's preflight makes every svg display:block, which put inline
+   icons on a line of their own (game page "0/9", manage page venue and
+   time). An icon given an inline vertical-align was always meant to sit
+   in the text. */
+svg[style*="vertical-align"] { display: inline-block; }
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -70,6 +76,56 @@ html.capacitor-native [class*="-card"] {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* ── Native app only: the bottom tab bar (MagnetDock) floats as an iOS 26
+   style "liquid glass" capsule instead of the website's edge-to-edge bar.
+   Same tabs and links; only the look changes. Phones only — the tablet /
+   desktop side dock is untouched. ── */
+@media (max-width: 780px) {
+  html.capacitor-native .dock {
+    left: 14px; right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 4px; gap: 0;
+    border-radius: 32px;
+    /* Near-solid, not see-through: page content behind a very transparent
+       bar made the labels hard to read. A touch of blur keeps the edge soft. */
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(20,23,30,0.08);
+    box-shadow: 0 10px 30px rgba(30,40,35,0.16), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+  html.capacitor-native .dock-item {
+    gap: 2px; padding: 8px 2px 7px;
+    border-radius: 27px;
+    color: #3C3C43;
+  }
+  /* The active tab sits on a soft green capsule the full size of the tab,
+     not a small pill behind the icon. */
+  html.capacitor-native .dock-item::before {
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: auto; height: auto;
+    border-radius: 27px;
+    transform: none;
+    background: rgba(0,98,65,0.14);
+  }
+  html.capacitor-native .dock-item.active::before { transform: none; }
+  html.capacitor-native .dock-item.active { color: #006241; }
+  html.capacitor-native .dock-item.active svg { transform: none; }
+  html.capacitor-native .dock-label { font-size: 10px; font-weight: 600; }
+  html.capacitor-native .dock-item.active .dock-label { font-weight: 700; }
+  /* The floating bar sits 10px higher than the flush one: clear it. */
+  html.capacitor-native body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Website-only sections of the home page: the app doesn't need an FAQ or a
+   site footer (Privacy, Contact and the rest stay reachable from Profile). */
+html.capacitor-native .p-faq-section,
+html.capacitor-native .p-footer { display: none; }
+/* Same for the website's "Find. Book. Play." slogan: an app opens straight
+   onto Book now and the sports. Tighter spacing around the hero to match. */
+html.capacitor-native .p-hero-lead { display: none; }
+html.capacitor-native .p-hero { padding-top: 16px; padding-bottom: 0; }
 
 body {
   background: var(--bg);
@@ -230,3 +286,746 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* Footer link rows on the legal pages: a comfortable tap area, same layout. */
 .legal-foot a { display: inline-block; padding: 10px 2px; margin: -10px -2px; }
+
+/* ── Native app only: the approved app home (design canvas, Home). The
+   website never gets .capacitor-native, so none of this reaches it. ── */
+.app-only { display: none !important; }
+html.capacitor-native .app-only { display: revert !important; }
+html.capacitor-native .web-only { display: none !important; }
+
+/* Header: rounded-square avatar, white square buttons, dark Organize. */
+html.capacitor-native .ah-av { border-radius: 14px; }
+html.capacitor-native .ah-btn,
+html.capacitor-native .notif-wrap.inline .notif-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #fff; border: 1px solid #E3DED3;
+}
+html.capacitor-native button.ah-btn { background: #0F1412; border-color: #0F1412; color: #D7F59A; }
+html.capacitor-native .ah-btn.on { background: #E6F1EC; border-color: rgba(0,98,65,.4); color: #006241; }
+
+html.capacitor-native .p-hero-live { display: none; }
+
+/* Section titles: bold capitals, green link on the right, no subtitles. */
+html.capacitor-native .p-sportbar-title,
+html.capacitor-native .rail-t { font-size: 22px !important; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; }
+html.capacitor-native .p-sportbar-head { align-items: baseline; }
+html.capacitor-native .p-sportbar-hint,
+html.capacitor-native .rail-s,
+html.capacitor-native .rail-ctl button { display: none; }
+html.capacitor-native .p-sportbar-all,
+html.capacitor-native .rail-all { font-size: 13px; font-weight: 700; color: #006241; text-decoration: none; }
+html.capacitor-native .rail-head { align-items: baseline; }
+
+/* Sport cards: Futsal wide, the rest narrow, rounded 20. */
+html.capacitor-native .p-sportrail { gap: 10px; }
+html.capacitor-native .p-sportchip { width: 120px !important; height: 196px !important; flex: 0 0 auto !important; border-radius: 20px; }
+html.capacitor-native .p-sportchip:first-child { width: 168px !important; }
+html.capacitor-native .p-sportchip-label { font-size: 16px; text-transform: uppercase; }
+html.capacitor-native .p-sportchip:first-child .p-sportchip-label { font-size: 22px; }
+
+/* Open games: a white list instead of the card scroller. */
+html.capacitor-native .rail-scroll.has-app-list { display: none; }
+html.capacitor-native .app-games { display: block !important; background: #fff; border: 1px solid #E3DED3; border-radius: 20px; overflow: hidden; }
+.app-game { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #EEEAE1; color: #0F1412; text-decoration: none; }
+.app-game:last-child { border-bottom: 0; }
+.app-game-time { width: 48px; flex-shrink: 0; text-align: center; display: flex; flex-direction: column; }
+.app-game-time b { font-size: 18px; font-weight: 800; line-height: 1; }
+.app-game-time small { font-size: 11px; color: #5C635F; margin-top: 2px; }
+.app-game-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.app-game-txt b { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-game-txt small { font-size: 12px; color: #5C635F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-game-spots { flex-shrink: 0; font-size: 12px; font-weight: 700; color: #006241; background: #E6F1EC; padding: 5px 8px; border-radius: 8px; }
+/* Tighter spacing between Book now and Pick your sport in the app. */
+html.capacitor-native .p-hero-top { padding-bottom: 0; }
+html.capacitor-native .p-sportbar { padding-top: 22px; }
+
+/* ── Native app only: the other main pages in the same style as the app
+   home. Website-style headlines become one compact bold title, and the
+   marketing sentences under them go. Page content stays as it is. ── */
+html.capacitor-native .mz-head h1,
+html.capacitor-native .disc-title,
+html.capacitor-native .play-hero h1,
+html.capacitor-native .mg-h1 {
+  font-size: 26px !important; line-height: 1.05 !important;
+  font-weight: 800 !important; letter-spacing: -0.5px !important;
+  text-transform: uppercase; margin: 0 !important;
+}
+html.capacitor-native .mz-head h1 em,
+html.capacitor-native .disc-title em,
+html.capacitor-native .play-hero h1 em,
+html.capacitor-native .mg-h1 em { color: #006241; }
+html.capacitor-native .mz-head p,
+html.capacitor-native .disc-sub,
+html.capacitor-native .play-hero p,
+html.capacitor-native .mg-eyebrow,
+html.capacitor-native .mg-sub { display: none !important; }
+html.capacitor-native .mz-head,
+html.capacitor-native .disc-hero,
+html.capacitor-native .play-hero,
+html.capacitor-native .mg-head {
+  padding-top: 18px !important; padding-bottom: 0 !important;
+  margin-top: 0 !important; margin-bottom: 14px !important; min-height: 0 !important;
+}
+/* Section titles inside pages match the home's bold capitals. */
+html.capacitor-native .pf-sec-t,
+html.capacitor-native .disc-mapsection-h {
+  font-size: 18px !important; font-weight: 800 !important;
+  text-transform: uppercase; letter-spacing: -0.3px !important;
+}
+/* Less empty space above the page titles, and a smaller date heading. */
+@media (max-width: 780px) {
+  html.capacitor-native .play-wrap { padding-top: 8px; }
+  html.capacitor-native .mz { padding-top: 0; }
+  html.capacitor-native .disc-root { padding-top: 0; }
+  html.capacitor-native .mg { padding-top: 0; }
+  html.capacitor-native .pf-wrap { padding-top: 12px; }
+}
+html.capacitor-native .ds-big { font-size: 18px !important; letter-spacing: -0.3px !important; }
+
+/* ── Native app only: Book page top, as in the app design: BOOK + area,
+   search with a dark filter button, compact days, sport chips. ── */
+html.capacitor-native .mz-wrap { display: flex; flex-direction: column; }
+html.capacitor-native .mz-wrap > * { order: 4; }
+html.capacitor-native .mz-head { order: 0; margin-bottom: 12px !important; }
+html.capacitor-native .bf { order: 1; margin-bottom: 12px; }
+html.capacitor-native .mz-wrap > .ds { order: 2; }
+html.capacitor-native .app-chips { order: 3; }
+html.capacitor-native .bf-search { display: none !important; }
+html.capacitor-native .mz-app-loc { display: block !important; margin-top: 4px; font-size: 15px; font-weight: 700; }
+
+html.capacitor-native .app-search { display: flex !important; gap: 8px; }
+.app-search-box {
+  flex: 1; min-width: 0; height: 48px; display: flex; align-items: center; gap: 10px;
+  padding: 0 14px; border-radius: 16px; background: #fff; border: 1px solid #E3DED3; color: #5C635F;
+}
+.app-search-box input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: none;
+  font: 500 15px Inter, sans-serif; color: #0F1412;
+}
+.app-search-box input::placeholder { color: #8A918D; }
+.app-search-filter {
+  position: relative; width: 48px; height: 48px; flex-shrink: 0; border-radius: 16px;
+  background: #0F1412; color: #fff; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.app-search-filter.lit { background: #006241; }
+.app-search-n {
+  position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px; background: #D7F59A; color: #0F1412; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Compact days (Book and Join share this strip): black selected day with
+   a lime number, white chips for the rest, no big date heading. */
+html.capacitor-native .ds { margin-bottom: 10px !important; }
+html.capacitor-native .ds-head { display: none !important; }
+html.capacitor-native .ds-rail { gap: 8px !important; padding: 2px 0 4px !important; }
+html.capacitor-native .ds-day {
+  width: 54px !important; height: 58px !important; gap: 1px !important; border-radius: 16px !important;
+  background: #fff !important; border: 1px solid #E3DED3 !important; box-shadow: none !important; transform: none !important;
+}
+html.capacitor-native .ds-day::before, html.capacitor-native .ds-day::after { display: none !important; }
+html.capacitor-native .ds-dow { font-size: 11px !important; font-weight: 700 !important; text-transform: uppercase; color: #5C635F !important; opacity: 1 !important; }
+html.capacitor-native .ds-num { font-size: 19px !important; font-weight: 800 !important; color: #0F1412 !important; }
+html.capacitor-native .ds-day.on { background: #0F1412 !important; border-color: #0F1412 !important; }
+html.capacitor-native .ds-day.on .ds-dow { color: #fff !important; }
+html.capacitor-native .ds-day.on .ds-num { color: #D7F59A !important; }
+
+/* Sport chips row. */
+html.capacitor-native .app-chips { display: flex !important; gap: 8px; overflow-x: auto; padding: 2px 0 6px; margin-bottom: 14px; scrollbar-width: none; }
+html.capacitor-native .app-chips::-webkit-scrollbar { display: none; }
+.app-chips button {
+  flex-shrink: 0; height: 34px; padding: 0 13px; border-radius: 10px; cursor: pointer;
+  background: #fff; border: 1px solid #E3DED3; color: #0F1412; font: 700 14px Inter, sans-serif;
+}
+.app-chips button.on { background: #006241; border-color: #006241; color: #fff; }
+html.capacitor-native .mz-app-loc .lp-trigger { padding: 4px 0 !important; height: auto !important; min-height: 0 !important; gap: 6px; color: #0F1412; }
+html.capacitor-native .mz-app-loc .lp-trigger svg:first-child { color: #006241; }
+html.capacitor-native .bf-panel .bf-searchrow { display: none; } /* the app search box above does this */
+
+/* Join page: same top as Book (title + area, days, sport chips + filters). */
+html.capacitor-native .pf-search { display: none !important; }
+html.capacitor-native .pf { margin-bottom: 14px; }
+html.capacitor-native .app-chips-inline { flex: 1; min-width: 0; margin-bottom: 0 !important; align-items: center; padding: 0 !important; }
+html.capacitor-native .app-search .app-chips-inline button { height: 48px; border-radius: 14px; padding: 0 15px; }
+html.capacitor-native .disc-manage-link { margin-top: 6px; }
+html.capacitor-native .app-chips-inline { order: 0 !important; }
+html.capacitor-native .mz-app-loc .lp, html.capacitor-native .mz-app-loc .lp-trigger { width: auto !important; display: inline-flex !important; }
+
+/* Book and Join in the app: no top header. The title row carries the bell
+   and a map button instead, as in the app design. */
+html.capacitor-native:has(.mz) .ah,
+html.capacitor-native:has(.disc-root) .ah { display: none !important; }
+html.capacitor-native .mz-head,
+html.capacitor-native .disc-hero { position: relative; padding-top: calc(18px + env(safe-area-inset-top, 0px)) !important; }
+html.capacitor-native .mz-head h1,
+html.capacitor-native .disc-title { font-size: 34px !important; }
+html.capacitor-native .app-head-act {
+  display: flex !important; gap: 8px; position: absolute; right: 0;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+}
+html.capacitor-native .disc-hero .app-head-act { right: clamp(16px, 5vw, 56px); }
+html.capacitor-native .app-head-act .notif-wrap.inline .notif-btn,
+.app-head-btn {
+  width: 44px !important; height: 44px !important; border-radius: 14px !important;
+  background: #fff !important; border: 1px solid #E3DED3 !important; color: #0F1412;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+/* ── App round 2 feedback ── */
+/* No "Book now" button on the app home (Book is a tab). */
+html.capacitor-native .p-book { display: none !important; }
+html.capacitor-native .p-hero { padding-top: 12px; }
+/* One sans-serif family for everything in the app. */
+html.capacitor-native body,
+html.capacitor-native body *:not(svg):not(svg *) { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
+/* Our dark green instead of black for the title, filter button and the
+   selected day; the selected day's number in white. */
+html.capacitor-native .mz-head h1,
+html.capacitor-native .disc-title { color: #006241 !important; }
+html.capacitor-native .app-search-filter { background: #006241; }
+html.capacitor-native .app-search-filter.lit { background: #004a31; }
+html.capacitor-native .ds-day.on { background: #006241 !important; border-color: #006241 !important; }
+html.capacitor-native .ds-day.on .ds-num,
+html.capacitor-native .ds-day.on .ds-dow { color: #fff !important; }
+html.capacitor-native .p-hero-top { display: none !important; } /* slogan, Book now and live pop-ups are all hidden in the app */
+
+/* ── Native app only: Chats screen (app design, our colours). No top
+   header on it, like Book and Join. ── */
+html.capacitor-native:has(.app-chats) .ah { display: none !important; }
+html.capacitor-native .app-chats { display: block !important; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.ac-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.ac-head h1 { flex: 1; margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase; color: #006241; line-height: 1; }
+.ac-btn { width: 44px; height: 44px; border-radius: 14px; background: #fff; border: 1px solid #E3DED3; color: #0F1412; display: flex; align-items: center; justify-content: center; }
+.ac-btn.dark { background: #006241; border-color: #006241; color: #fff; }
+.ac-search { margin-bottom: 6px; }
+.ac-sec { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 6px; }
+.ac-sec span { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5C635F; }
+.ac-sec a { font-size: 13px; font-weight: 700; color: #006241; text-decoration: none; }
+.ac-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: #0F1412; text-decoration: none; }
+.ac-av { width: 48px; height: 48px; flex-shrink: 0; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #0F1412; }
+.ac-av img { width: 100%; height: 100%; object-fit: cover; }
+.ac-av.sq { background: #1E3932; color: #fff; }
+.ac-av.sq.g { background: #006241; }
+.ac-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ac-txt b { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-txt small { font-size: 14px; color: #5C635F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-row.unread .ac-txt small { color: #0F1412; font-weight: 600; }
+.ac-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.ac-meta small { font-size: 12px; color: #5C635F; }
+.ac-dot { width: 10px; height: 10px; border-radius: 5px; background: #006241; }
+.ac-empty { font-size: 14px; color: #5C635F; margin: 4px 0 8px; }
+.ac-empty a { color: #006241; font-weight: 700; }
+
+/* ── Native app only: Events page like Book and Chats: no top header,
+   EVENTS title with bell + organize, search, sport chips. ── */
+html.capacitor-native:has(.ev-app) .ah { display: none !important; }
+html.capacitor-native .tourn-page .play-hero { display: none !important; }
+html.capacitor-native .ev-app { display: block !important; padding-top: calc(10px + env(safe-area-inset-top, 0px)); margin-bottom: 12px; }
+html.capacitor-native .ev-app .notif-wrap.inline .notif-btn {
+  width: 44px !important; height: 44px !important; border-radius: 14px !important;
+  background: #fff !important; border: 1px solid #E3DED3 !important;
+}
+html.capacitor-native .tourn-filters { flex-wrap: nowrap !important; overflow-x: auto; gap: 8px !important; margin-bottom: 16px !important; scrollbar-width: none; }
+html.capacitor-native .tourn-filters::-webkit-scrollbar { display: none; }
+html.capacitor-native .tourn-chip {
+  flex-shrink: 0; height: 34px !important; padding: 0 13px !important; border-radius: 10px !important;
+  background: #fff !important; border: 1px solid #E3DED3 !important; color: #0F1412 !important;
+  font-size: 14px !important; font-weight: 700 !important; box-shadow: none !important;
+}
+html.capacitor-native .tourn-chip.on { background: #006241 !important; border-color: #006241 !important; color: #fff !important; }
+
+/* ── Native app only: Profile, from the app design in our colours (green
+   card instead of black, white instead of lime). ── */
+html.capacitor-native:has(.pfa) .ah { display: none !important; }
+html.capacitor-native .pf-wrap:has(.pfa) { padding-top: 0 !important; }
+html.capacitor-native .pf:has(.pfa) { padding-top: 0 !important; }
+html.capacitor-native .pf-hub-header,
+html.capacitor-native .pf-hub-header + .pf-hub-stat-row,
+html.capacitor-native .pf-sec-num { display: none !important; }
+html.capacitor-native .pfa {
+  display: block !important; margin: 0 -16px 16px; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 20px;
+  background: #006241; color: #fff; border-radius: 0 0 28px 28px;
+}
+.pfa-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+html.capacitor-native .pfa-btn {
+  height: 44px; min-width: 44px; padding: 0 16px; border-radius: 14px; border: 0;
+  background: rgba(255,255,255,.14) !important; color: #fff !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+}
+.pfa-id { display: flex; align-items: center; gap: 14px; }
+.pfa-av {
+  width: 76px; height: 76px; flex-shrink: 0; border-radius: 22px; object-fit: cover;
+  background: #fff; color: #006241; display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: 800;
+}
+.pfa-txt { min-width: 0; }
+.pfa-txt h1 { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; color: #fff; overflow-wrap: anywhere; }
+.pfa-txt p { margin: 4px 0 0; font-size: 14px; color: rgba(255,255,255,.75); }
+.pfa-sports { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pfa-sports span { font-size: 12px; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 7px; background: rgba(255,255,255,.14); color: #fff; }
+.pfa-sports span.on { background: #fff; color: #006241; }
+.pfa-stats { display: flex; margin-top: 18px; padding: 12px 0; border-radius: 18px; background: rgba(255,255,255,.12); }
+.pfa-stats div { flex: 1; text-align: center; display: flex; flex-direction: column; }
+.pfa-stats div + div { border-left: 1px solid rgba(255,255,255,.18); }
+.pfa-stats b { font-size: 24px; font-weight: 800; color: #fff; }
+.pfa-stats span { font-size: 12px; color: rgba(255,255,255,.75); }
+
+/* White rounded list cards with icon tiles. */
+html.capacitor-native .pfa-list { display: block !important; }
+html.capacitor-native .pfa-list,
+html.capacitor-native .pf-hub-list {
+  background: #fff; border: 1px solid #E3DED3; border-radius: 20px; overflow: hidden; margin-bottom: 12px;
+}
+html.capacitor-native .pf-hub-row { padding: 12px 14px !important; border-bottom: 1px solid #EEEAE1; gap: 12px; color: #0F1412; }
+html.capacitor-native .pf-hub-row:last-child { border-bottom: 0; }
+html.capacitor-native .pf-hub-row-icon {
+  width: 34px; height: 34px; border-radius: 10px; background: #F4F1EA !important; color: #0F1412 !important;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+html.capacitor-native .pf-hub-row-label { flex: 1; font-size: 15px !important; font-weight: 700 !important; }
+.pfa-warn { font-size: 13px; font-weight: 700; color: #B54708; }
+.pfa-ok { font-size: 13px; font-weight: 700; color: #006241; }
+/* Sign out: a white card with red text. */
+html.capacitor-native .pf-hub-logout {
+  width: 100%; height: 48px; justify-content: center; border-radius: 16px !important;
+  background: #fff !important; border: 1px solid #E3DED3 !important; color: #B42318 !important; font-size: 15px; font-weight: 700;
+}
+/* Profile sections: no divider lines, tighter spacing between the cards. */
+html.capacitor-native .pfa ~ .pf-sec,
+html.capacitor-native .pf-wrap:has(.pfa) .pf-sec { border-top: 0 !important; padding-top: 14px !important; padding-bottom: 0 !important; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-logout-wrap { border-top: 0 !important; padding-top: 16px !important; }
+
+/* Page titles in black (Inter, heavy): green stays for the things you tap
+   (filter, selected day and chip, links, buttons) so it still means "action". */
+html.capacitor-native .mz-head h1,
+html.capacitor-native .disc-title,
+html.capacitor-native .ac-head h1,
+html.capacitor-native .p-sportbar-title,
+html.capacitor-native .rail-t,
+html.capacitor-native .pf-sec-t,
+html.capacitor-native .disc-mapsection-h { color: #0F1412 !important; }
+html.capacitor-native .mz-head h1 em,
+html.capacitor-native .disc-title em { color: #0F1412 !important; }
+html.capacitor-native .disc-app-search { display: flex !important; margin-bottom: 12px; }
+
+/* ── Native app only: Profile middle (My sports, Reputation, Activity,
+   Invite) in the app style: white stat tiles, green invite card. ── */
+html.capacitor-native .pf-wrap:has(.pfa) .pf-sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-sec-t { font-size: 15px !important; color: #5C635F !important; letter-spacing: .04em !important; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-sec-count { font-size: 13px; font-weight: 700; color: #006241 !important; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-stat-row { display: flex; gap: 8px; margin-top: 0 !important; border-top: 0 !important; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-stat-row > div {
+  flex: 1; padding: 14px 12px !important; border: 1px solid #E3DED3 !important; border-radius: 16px;
+  background: #fff; min-width: 0;
+}
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-stat-row b { font-size: 24px !important; color: #0F1412; line-height: 1; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-stat-row span {
+  font-size: 11px !important; letter-spacing: .02em !important; color: #5C635F !important; margin-top: 6px !important; line-height: 1.2;
+}
+/* My sports chips match the app chips. */
+html.capacitor-native .pf-wrap:has(.pfa) .pf-chip {
+  height: 34px; padding: 0 12px; border-radius: 10px !important; background: #fff;
+  border: 1px solid #E3DED3 !important; color: #0F1412 !important; font-weight: 700;
+}
+html.capacitor-native .pf-wrap:has(.pfa) .pf-chip.on { border-color: #006241 !important; color: #006241 !important; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-sportdetail { font-size: 13px; color: #5C635F; margin-top: 8px; }
+/* Invite card: our green with a white button. */
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-promo {
+  margin: 18px 0 4px !important; padding: 18px !important; border: 0 !important; border-radius: 20px;
+  background: #006241 !important; color: #fff; display: block;
+}
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-promo-t { color: #fff; font-size: 17px; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-promo p { color: rgba(255,255,255,.8) !important; font-size: 14px; margin-bottom: 14px; }
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-promo .pf-btn {
+  height: 44px; padding: 0 18px; border-radius: 14px !important; border: 0 !important;
+  background: #fff !important; color: #006241 !important; font-weight: 800;
+}
+html.capacitor-native .pf-wrap:has(.pfa) .pf-sec-head { border-top: 0 !important; padding-top: 0 !important; } html.capacitor-native .pf-wrap:has(.pfa) .pf-sec { margin-top: 22px !important; }
+
+/* ════════════════════════════════════════════════════════════════════
+   Native app only: CANOPY, the app's design language (design canvas,
+   Round 8 B). Every main screen opens on a green canopy holding who and
+   where you are, the page's own actions and its search. One white card
+   always bridges the canopy into the page, and it carries the thing you
+   act on first: the live match or next game on Home, the day on Book and
+   Join, the sport on Tournaments, your squads on Chats, your stats on
+   Profile. Green means "tap here"; titles are ink; the page is cream.
+   ════════════════════════════════════════════════════════════════════ */
+html.capacitor-native {
+  --cn-green: #006241;
+  --cn-deep: #004A31;
+  --cn-mint: #BFE0D0;
+  --cn-tint: #E8F2EC;
+  --cn-cream: #F7F4EE;
+  --cn-ink: #14171E;
+  --cn-mute: #6B717A;
+  --cn-line: #F0EBE1;
+  --cn-glass: rgba(255,255,255,.13);
+  --cn-shadow: 0 1px 2px rgba(20,23,30,.04), 0 10px 28px -14px rgba(20,23,30,.18);
+  --cn-shadow-sm: 0 1px 2px rgba(20,23,30,.06);
+  --cn-overlap: 30px;   /* how far the bridge card rides up into the canopy */
+  --cn-tail: 46px;      /* green left under the canopy's last row for it */
+  background: var(--cn-cream);
+}
+html.capacitor-native body { background: var(--cn-cream) !important; }
+
+/* The canopy paints edge to edge whatever padding its parent has, and up
+   under the status bar, from a layer behind its content. No clipping, so
+   the area picker and notification menus still drop down over the page. */
+html.capacitor-native .app-canopy,
+html.capacitor-native .mz-head,
+html.capacitor-native .bf,
+html.capacitor-native .disc-hero,
+html.capacitor-native .ev-app,
+html.capacitor-native .ac-canopy { position: relative; isolation: isolate; color: #fff; }
+html.capacitor-native .app-canopy::before,
+html.capacitor-native .mz-head::before,
+html.capacitor-native .bf::before,
+html.capacitor-native .disc-hero::before,
+html.capacitor-native .ev-app::before,
+html.capacitor-native .ac-canopy::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -100vmax; bottom: 0; left: -100vmax; right: -100vmax; background: var(--cn-green);
+}
+html.capacitor-native .bf::before { top: 0; }
+
+/* Titles inside the canopy: white, sentence case, one size everywhere. */
+html.capacitor-native .app-canopy-h,
+html.capacitor-native .mz-head h1,
+html.capacitor-native .disc-title,
+html.capacitor-native .ac-head h1 {
+  color: #fff !important; text-transform: none !important;
+  font-size: 26px !important; font-weight: 800 !important; letter-spacing: -0.8px !important; line-height: 1.12 !important;
+}
+html.capacitor-native .mz-head h1 em,
+html.capacitor-native .disc-title em { color: #fff !important; }
+
+/* Buttons that live on green: soft glass squares with white icons; the
+   page's one main action is the white one. */
+html.capacitor-native .app-head-btn,
+html.capacitor-native .app-head-act .notif-wrap.inline .notif-btn,
+html.capacitor-native .ev-app .notif-wrap.inline .notif-btn,
+html.capacitor-native .ac-btn,
+html.capacitor-native:has(.app-canopy) .ah-btn,
+html.capacitor-native:has(.app-canopy) .ah .notif-wrap.inline .notif-btn {
+  width: 42px !important; height: 42px !important; border-radius: 14px !important;
+  background: var(--cn-glass) !important; border: 0 !important; color: #fff !important;
+}
+html.capacitor-native .ac-btn.dark { background: #fff !important; color: var(--cn-green) !important; }
+html.capacitor-native .app-head-btn svg,
+html.capacitor-native .notif-btn svg { color: inherit; }
+
+/* Search on green: white, borderless; the filter key a deeper green. */
+html.capacitor-native .app-search-box { color: var(--cn-mute); background: #fff; height: 50px; border: 0; border-radius: 16px; box-shadow: none; }
+html.capacitor-native .app-search-filter { width: 50px; height: 50px; background: var(--cn-deep) !important; }
+html.capacitor-native .app-search-filter.lit { background: #fff !important; color: var(--cn-green); }
+
+/* Area pickers on green. */
+html.capacitor-native .mz-app-loc .lp-trigger,
+html.capacitor-native .mz-app-loc .lp-trigger svg:first-child { color: var(--cn-mint) !important; }
+html.capacitor-native .mz-app-loc { font-size: 14px !important; font-weight: 600 !important; }
+
+/* The bridge card. */
+html.capacitor-native .mz-wrap > .ds,
+html.capacitor-native .disc-section > .ds,
+html.capacitor-native .tourn-filters,
+html.capacitor-native .ac-card,
+html.capacitor-native .pfa-stats {
+  position: relative; z-index: 2;
+  background: #fff !important; border-radius: 24px; box-shadow: var(--cn-shadow);
+}
+
+/* Days inside the bridge card: quiet numbers, today/selected in green. */
+html.capacitor-native .mz-wrap > .ds,
+html.capacitor-native .disc-section > .ds { padding: 8px !important; margin-bottom: 0 !important; }
+html.capacitor-native .ds-rail { gap: 2px !important; padding: 0 !important; }
+html.capacitor-native .ds-day {
+  width: 46px !important; height: 58px !important; border: 0 !important; border-radius: 15px !important;
+  background: transparent !important;
+}
+html.capacitor-native .ds-dow { color: var(--cn-mute) !important; font-size: 11px !important; text-transform: none !important; font-weight: 600 !important; }
+html.capacitor-native .ds-num { font-size: 17px !important; color: var(--cn-ink) !important; }
+html.capacitor-native .ds-day.on { background: var(--cn-green) !important; }
+html.capacitor-native .ds-day.on .ds-dow { color: var(--cn-mint) !important; }
+html.capacitor-native .ds-day.on .ds-num { color: #fff !important; }
+
+/* Sport chips under the bridge: white tabs, selected green. */
+.app-chips button,
+html.capacitor-native .tourn-chip {
+  height: 38px !important; border-radius: 13px !important; border: 0 !important;
+  background: #fff !important; box-shadow: var(--cn-shadow-sm) !important;
+  font-size: 13.5px !important; font-weight: 600 !important; color: var(--cn-ink) !important;
+}
+.app-chips button.on,
+html.capacitor-native .tourn-chip.on { background: var(--cn-green) !important; color: #fff !important; }
+
+/* Cards in the page: white on cream, a soft lift, no outlines. */
+html.capacitor-native .app-games,
+html.capacitor-native .pfa-list,
+html.capacitor-native .pf-hub-list,
+html.capacitor-native .pf-hub-logout,
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-stat-row > div {
+  border: 0 !important; box-shadow: var(--cn-shadow) !important; border-radius: 24px !important;
+}
+html.capacitor-native .pf-hub-logout { border-radius: 18px !important; }
+html.capacitor-native .pf-hub-row { border-bottom-color: var(--cn-line) !important; }
+html.capacitor-native .pf-hub-row-icon { background: var(--cn-tint) !important; color: var(--cn-green) !important; border-radius: 12px !important; }
+.app-game { border-bottom-color: var(--cn-line); }
+.app-game-time { width: 52px; height: 54px; border-radius: 15px; background: #F3F7F4; justify-content: center; }
+.app-game-spots { background: var(--cn-green); color: #fff; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; }
+
+/* Section titles in pages: ink, sentence case, calm. */
+html.capacitor-native .p-sportbar-title,
+html.capacitor-native .rail-t {
+  font-size: 17px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: -0.3px !important; color: var(--cn-ink) !important;
+}
+html.capacitor-native .p-sportbar-all,
+html.capacitor-native .rail-all { font-weight: 600; }
+
+/* ── Home ── */
+html.capacitor-native:has(.app-canopy) .ah {
+  background: var(--cn-green) !important; color: #fff !important;
+  border-bottom: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html.capacitor-native:has(.app-canopy) .ah-hi { color: var(--cn-mint); opacity: 1; }
+html.capacitor-native:has(.app-canopy) .ah-pick em { color: var(--cn-mint); opacity: 1; }
+html.capacitor-native:has(.app-canopy) .ah-av { box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+html.capacitor-native:has(.app-canopy) .ah-in { padding-left: 20px; padding-right: 20px; }
+html.capacitor-native .p-hero { padding-top: 0 !important; }
+html.capacitor-native .p-hero-content { padding: 0 20px !important; }
+html.capacitor-native .app-canopy { display: block !important; padding: 10px 0 calc(var(--cn-tail) + 4px); }
+.app-canopy-h { margin: 0; max-width: 14ch; }
+.app-canopy-search { margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; color: var(--cn-mute); }
+@keyframes cn-beat { 50% { opacity: .35; } }
+html.capacitor-native .p-sportbar { padding-top: 24px !important; }
+
+/* ── Book ── */
+html.capacitor-native .mz-head { margin-bottom: 0 !important; padding-bottom: 16px !important; }
+html.capacitor-native .bf { margin-bottom: 0 !important; padding-bottom: var(--cn-tail); }
+html.capacitor-native .mz-wrap > .ds { margin-top: calc(var(--cn-overlap) * -1) !important; }
+html.capacitor-native .mz-wrap > .app-chips { margin-top: 16px; }
+
+/* ── Join ── */
+html.capacitor-native .disc-hero { margin-bottom: 0 !important; }
+html.capacitor-native .disc-manage-link { color: var(--cn-mint) !important; }
+html.capacitor-native .disc-hero { padding-bottom: var(--cn-tail) !important; }
+html.capacitor-native .disc-app-search { margin: 16px 0 0 !important; }
+html.capacitor-native .disc-section > .ds,
+html.capacitor-native .tourn-filters,
+html.capacitor-native .ac-card,
+html.capacitor-native .pfa-stats {
+  position: relative; z-index: 2;
+  background: #fff !important; border-radius: 24px; box-shadow: var(--cn-shadow);
+}
+
+/* Days inside the bridge card: quiet numbers, today/selected in green. */
+html.capacitor-native .mz-wrap > .ds,
+html.capacitor-native .disc-section > .ds { padding: 8px !important; margin-bottom: 0 !important; }
+html.capacitor-native .ds-rail { gap: 2px !important; padding: 0 !important; }
+html.capacitor-native .ds-day {
+  width: 46px !important; height: 58px !important; border: 0 !important; border-radius: 15px !important;
+  background: transparent !important;
+}
+html.capacitor-native .ds-dow { color: var(--cn-mute) !important; font-size: 11px !important; text-transform: none !important; font-weight: 600 !important; }
+html.capacitor-native .ds-num { font-size: 17px !important; color: var(--cn-ink) !important; }
+html.capacitor-native .ds-day.on { background: var(--cn-green) !important; }
+html.capacitor-native .ds-day.on .ds-dow { color: var(--cn-mint) !important; }
+html.capacitor-native .ds-day.on .ds-num { color: #fff !important; }
+
+/* Sport chips under the bridge: white tabs, selected green. */
+.app-chips button,
+html.capacitor-native .tourn-chip {
+  height: 38px !important; border-radius: 13px !important; border: 0 !important;
+  background: #fff !important; box-shadow: var(--cn-shadow-sm) !important;
+  font-size: 13.5px !important; font-weight: 600 !important; color: var(--cn-ink) !important;
+}
+.app-chips button.on,
+html.capacitor-native .tourn-chip.on { background: var(--cn-green) !important; color: #fff !important; }
+
+/* Cards in the page: white on cream, a soft lift, no outlines. */
+html.capacitor-native .app-games,
+html.capacitor-native .pfa-list,
+html.capacitor-native .pf-hub-list,
+html.capacitor-native .pf-hub-logout,
+html.capacitor-native .pf-wrap:has(.pfa) .pf-hub-stat-row > div {
+  border: 0 !important; box-shadow: var(--cn-shadow) !important; border-radius: 24px !important;
+}
+html.capacitor-native .pf-hub-logout { border-radius: 18px !important; }
+html.capacitor-native .pf-hub-row { border-bottom-color: var(--cn-line) !important; }
+html.capacitor-native .pf-hub-row-icon { background: var(--cn-tint) !important; color: var(--cn-green) !important; border-radius: 12px !important; }
+.app-game { border-bottom-color: var(--cn-line); }
+.app-game-time { width: 52px; height: 54px; border-radius: 15px; background: #F3F7F4; justify-content: center; }
+.app-game-spots { background: var(--cn-green); color: #fff; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; }
+
+/* Section titles in pages: ink, sentence case, calm. */
+html.capacitor-native .p-sportbar-title,
+html.capacitor-native .rail-t {
+  font-size: 17px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: -0.3px !important; color: var(--cn-ink) !important;
+}
+html.capacitor-native .p-sportbar-all,
+html.capacitor-native .rail-all { font-weight: 600; }
+
+/* ── Home ── */
+html.capacitor-native:has(.app-canopy) .ah {
+  background: var(--cn-green) !important; color: #fff !important;
+  border-bottom: 0 !important; box-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+html.capacitor-native:has(.app-canopy) .ah-hi { color: var(--cn-mint); opacity: 1; }
+html.capacitor-native:has(.app-canopy) .ah-pick em { color: var(--cn-mint); opacity: 1; }
+html.capacitor-native:has(.app-canopy) .ah-av { box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+html.capacitor-native:has(.app-canopy) .ah-in { padding-left: 20px; padding-right: 20px; }
+html.capacitor-native .p-hero { padding-top: 0 !important; }
+html.capacitor-native .p-hero-content { padding: 0 20px !important; }
+html.capacitor-native .app-canopy { display: block !important; padding: 10px 0 calc(var(--cn-tail) + 4px); }
+.app-canopy-h { margin: 0; max-width: 14ch; }
+.app-canopy-search { margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 0 16px; background: #fff; color: var(--cn-mute); }
+@keyframes cn-beat { 50% { opacity: .35; } }
+html.capacitor-native .p-sportbar { padding-top: 24px !important; }
+
+/* ── Book ── */
+html.capacitor-native .mz-head { margin-bottom: 0 !important; padding-bottom: 16px !important; }
+html.capacitor-native .bf { margin-bottom: 0 !important; padding-bottom: var(--cn-tail); }
+html.capacitor-native .mz-wrap > .ds { margin-top: calc(var(--cn-overlap) * -1) !important; }
+html.capacitor-native .mz-wrap > .app-chips { margin-top: 16px; }
+
+/* ── Join ── */
+html.capacitor-native .disc-hero { margin-bottom: 0 !important; }
+html.capacitor-native .disc-manage-link { color: var(--cn-mint) !important; }
+html.capacitor-native .disc-hero { padding-bottom: var(--cn-tail) !important; }
+html.capacitor-native .disc-app-search { margin: 16px 0 0 !important; }
+html.capacitor-native .disc-section > .ds { margin-top: calc(var(--cn-overlap) * -1) !important; }
+html.capacitor-native .disc-section { padding-top: 0 !important; }
+html.capacitor-native .disc-section > .pf { margin-top: 16px; }
+
+/* ── Tournaments ── */
+html.capacitor-native .tourn-page .play-wrap { padding-top: 0 !important; }
+html.capacitor-native .ev-app { padding-bottom: var(--cn-tail); margin-bottom: 0 !important; }
+html.capacitor-native .ev-app .ac-head { margin-bottom: 16px; }
+html.capacitor-native .tourn-filters { margin-top: calc(var(--cn-overlap) * -1) !important; padding: 8px !important; }
+html.capacitor-native .tourn-filters .tourn-chip { box-shadow: none !important; }
+
+/* ── Chats ── */
+html.capacitor-native .ac-canopy { padding-bottom: var(--cn-tail); }
+html.capacitor-native .ac-canopy .ac-head { margin-bottom: 16px; }
+html.capacitor-native .ac-search { margin-bottom: 0 !important; }
+html.capacitor-native .ac-card { padding: 4px 14px 6px; margin-top: 16px; }
+html.capacitor-native .ac-canopy + .ac-card { margin-top: calc(var(--cn-overlap) * -1); }
+html.capacitor-native .ac-card .ac-sec { margin: 12px 0 4px; }
+html.capacitor-native .ac-card .ac-row + .ac-row { border-top: 1px solid var(--cn-line); }
+
+/* ── Profile ── */
+html.capacitor-native .pfa { border-radius: 0 !important; padding-bottom: 0 !important; margin-bottom: 52px !important; }
+html.capacitor-native .pfa-edit { background: #fff !important; color: var(--cn-green) !important; }
+html.capacitor-native .pfa-stats { margin: 20px 0 -36px !important; padding: 12px 0 !important; }
+html.capacitor-native .pfa-stats b { color: var(--cn-ink) !important; font-size: 22px !important; }
+html.capacitor-native .pfa-stats span { color: var(--cn-mute) !important; }
+html.capacitor-native .pfa-stats div + div { border-left-color: var(--cn-line) !important; }
+html.capacitor-native .pfa-txt h1 { text-transform: none !important; font-size: 24px !important; letter-spacing: -0.7px !important; }
+.pfa-txt p { color: var(--cn-mint) !important; }
+/* One cream page under the canopy: no second background band on Home,
+   and in-page headings in the same calm sentence case. */
+html.capacitor-native .p-rails { background: none !important; border-bottom: 0 !important; }
+html.capacitor-native .disc-mapsection-h,
+html.capacitor-native .pf-sec-t { font-size: 17px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: -0.3px !important; }
+html.capacitor-native, html.capacitor-native [data-theme="paper"] { --bg: #F7F4EE; }
+html.capacitor-native .ac-card .ac-sec span { font-size: 15px; font-weight: 700; letter-spacing: -0.2px; text-transform: none; color: var(--cn-ink); }
+
+/* ── Wordmark: the "SPORTONICA" lettering from the logo ─────────────
+   Montserrat ExtraBold Italic, capitals, only where the name sits next
+   to the logo mark. Everything else keeps Inter / Bricolage. */
+@font-face {
+  font-family: 'Montserrat'; font-style: italic; font-weight: 800; font-display: swap;
+  src: url('/fonts/montserrat-800i-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+:root { --wordmark: 'Montserrat', 'Inter', system-ui, sans-serif; }
+.brand-wordmark { font-family: var(--wordmark); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0; }
+/* The app forces Inter on every element (above); the wordmark is the
+   one exception. */
+html.capacitor-native body :is(.brand-wordmark, .auth-brand-name, .plt-name, .adm-brand-name, .adm-mobilebar-brand span) {
+  font-family: var(--wordmark) !important; font-style: italic !important; font-weight: 800 !important;
+  text-transform: uppercase; letter-spacing: 0 !important;
+}
+
+/* ── App-open intro (native iOS app, once per launch) ────────────────
+   Picks up exactly where the native splash leaves the runner mark
+   (Splash.imageset: mark centred on a 1366pt square, drawn aspect-fill),
+   so --s is one splash unit. The mark is four layers (head, arm, body,
+   back leg). It sets, then sprints off piece by piece; its trail fills
+   the screen as running-track lanes, which sweep away to show the app. */
+.app-intro { display: none; }
+html.intro-on .app-intro {
+  display: block; position: fixed; inset: 0; z-index: 2147483000;
+  background: #fff; overflow: hidden; pointer-events: none;
+  /* Never strand the layer if the start signal never comes. */
+  animation: app-intro-gone .3s 8s ease forwards;
+}
+.app-intro-stage {
+  --side: max(100vw, 100vh); --s: calc(var(--side) / 1366);
+  position: absolute; left: 50%; top: 50%; width: var(--side); height: var(--side);
+  transform: translate(-50%, -50%);
+}
+.app-intro-mark {
+  position: absolute; left: calc(573.9 * var(--s)); top: calc(574.4 * var(--s));
+  width: calc(218 * var(--s)); height: calc(177.5 * var(--s));
+}
+.app-intro-mark img { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+/* The lap: the runner again, in white, crossing the green track. */
+.app-intro-mark .app-intro-lap { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateX(-100vw); z-index: 1; }
+.app-intro-lanes { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.app-intro-lanes i {
+  flex: 1; background: #0B4A2A; transform: translateX(-101%);
+  border-top: 2px solid rgba(255,255,255,.4);
+}
+.app-intro-lanes i:first-child { border-top: 0; }
+
+/* Start (CapacitorBridge adds intro-go as the native splash lifts).
+   Lanes are numbered by distance from the runner's lane (the middle):
+   --d 0..3. The middle leads in and out, so the track forms an arrow
+   behind the runner and peels away the same way. */
+.app-intro-lanes i:nth-child(4) { --d: 0; }
+.app-intro-lanes i:nth-child(3), .app-intro-lanes i:nth-child(5) { --d: 1; }
+.app-intro-lanes i:nth-child(2), .app-intro-lanes i:nth-child(6) { --d: 2; }
+.app-intro-lanes i:nth-child(1), .app-intro-lanes i:nth-child(7) { --d: 3; }
+html.intro-go .app-intro { animation: app-intro-clear 1ms .86s forwards, app-intro-gone 1ms 1.5s forwards; }
+html.intro-go .app-intro-mark .app-intro-lap { animation: app-intro-lap .5s cubic-bezier(.3,.1,.7,.9) .74s forwards; }
+html.intro-go .app-intro-mark img {
+  animation: var(--set) .24s cubic-bezier(.3,0,.2,1) forwards,
+             app-intro-launch .36s cubic-bezier(.6,0,.8,.3) var(--go) forwards;
+}
+html.intro-go .app-intro-mark img:nth-child(4) { --set: app-intro-set-leg;  --go: .24s; }
+html.intro-go .app-intro-mark img:nth-child(3) { --set: app-intro-set-body; --go: .27s; }
+html.intro-go .app-intro-mark img:nth-child(2) { --set: app-intro-set-arm;  --go: .30s; }
+html.intro-go .app-intro-mark img:nth-child(1) { --set: app-intro-set-head; --go: .33s; }
+html.intro-go .app-intro-lanes i {
+  animation: app-intro-lane-in .42s cubic-bezier(.45,0,.25,1) calc(.36s + var(--d) * .05s) forwards,
+             app-intro-lane-out .38s cubic-bezier(.55,0,.85,.4) calc(.9s + var(--d) * .06s) forwards;
+}
+
+@keyframes app-intro-set-leg  { to { transform: translate(-12%, 2%) rotate(-5deg); } }
+@keyframes app-intro-set-body { to { transform: translate(-8%, 3%) rotate(-3deg); } }
+@keyframes app-intro-set-arm  { to { transform: translate(-6%, 5%) rotate(-6deg); } }
+@keyframes app-intro-set-head { to { transform: translate(-4%, 9%); } }
+@keyframes app-intro-launch {
+  from { transform: translate(-8%, 4%); }
+  to   { transform: translateX(calc(100vw + 140%)) skewX(-24deg) scaleX(1.4); }
+}
+@keyframes app-intro-lap {
+  from { transform: translateX(-75vw) skewX(-16deg); }
+  to   { transform: translateX(calc(75vw + 60%)) skewX(-16deg); }
+}
+@keyframes app-intro-lane-in  { from { transform: translateX(-101%); } to { transform: none; } }
+@keyframes app-intro-lane-out { from { transform: none; } to { transform: translateX(101%); } }
+@keyframes app-intro-clear { to { background: transparent; } }
+@keyframes app-intro-gone  { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro-go .app-intro { animation: app-intro-gone .3s .1s ease forwards; }
+  html.intro-go .app-intro-mark img, html.intro-go .app-intro-lanes i, html.intro-go .app-intro-lap { animation: none; }
+  .app-intro-lap { display: none; }
+}
+
+
