@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isCoarseFix } from "./distance";
 
 export type Area = { name: string; lat: number; lng: number };
 
@@ -178,7 +179,7 @@ export function nearestPlace(lat: number, lng: number, accuracyM = 0): { city: C
     }
   }
   if (!best || best.km > AREA_RADIUS_KM * 2) return { city: nearestCity(lat, lng), area: null };
-  return { city: best.city, area: accuracyM > 2000 ? null : best.area };
+  return { city: best.city, area: isCoarseFix(accuracyM) ? null : best.area };
 }
 
 /** Nearest listed city to a pair of coordinates. */

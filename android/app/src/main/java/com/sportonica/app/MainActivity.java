@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // App-local plugins have to be registered before the bridge starts.
         registerPlugin(AppLinksPlugin.class);
         super.onCreate(savedInstanceState);
+        this.bridge.getWebView().setWebChromeClient(new ApproxLocationChromeClient(this.bridge));
         // Draw behind the system bars on every Android version, not just
         // 15+ where it's forced — Play Console asks for this. Capacitor's
         // SystemBars pads the WebView clear of the bars, and the paper
