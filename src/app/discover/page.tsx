@@ -14,6 +14,7 @@ import { useEvents, type EventRow } from "@/lib/hooks/useEvents";
 import { usePlayTogetherEvents } from "@/lib/hooks/usePlayTogetherEvents";
 import { useSingleEventTournaments } from "@/lib/hooks/useSingleEventTournaments";
 import { useProfile } from "@/lib/hooks/useProfile";
+import { distanceLabel, isCoarseFix, isWithinKm } from "@/lib/distance";
 import { kmBetween } from "./DiscoverFilters";
 import PlayFilters from "./PlayFilters";
 import { SPORT_NAMES, sportColor, normalizeSport } from "@/lib/sports";
@@ -68,6 +69,7 @@ function DiscoverInner() {
     new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kathmandu" })
   );
   const [myCoords, setMyCoords] = useState<[number, number] | null>(null);
+  const [coarse, setCoarse] = useState(false);
   const { city, area } = useCity();
   const [sortBy, setSortBy] = useState<"soonest" | "nearest" | "cheapest" | "filling">("soonest");
   const [pageSize, setPageSize] = useState(12);
@@ -108,7 +110,7 @@ function DiscoverInner() {
     if (pq.dist) {
       const km = DISTANCES.find((d) => d.key === pq.dist)?.km ?? Infinity;
       if (!myCoords || ev.venue_lat == null || ev.venue_lng == null) return false;
-      if (kmBetween(myCoords, [ev.venue_lat, ev.venue_lng]) > km) return false;
+      if (!isWithinKm(kmBetween(myCoords, [ev.venue_lat, ev.venue_lng]), km, coarse)) return false;
     }
     return true;
   });
@@ -193,7 +195,7 @@ function DiscoverInner() {
           onNeedLocation={() => {
             if (myCoords || !navigator.geolocation) return;
             navigator.geolocation.getCurrentPosition(
-              (p) => setMyCoords([p.coords.latitude, p.coords.longitude]),
+              (p) => { setMyCoords([p.coords.latitude, p.coords.longitude]); setCoarse(isCoarseFix(p.coords.accuracy)); },
               () => setPq((c) => ({ ...c, dist: null })),
               { timeout: 8000 }
             );
@@ -341,7 +343,7 @@ function DiscoverInner() {
                       {myCoords && ev.venue_lat != null && ev.venue_lng != null && (
                         <span style={{ color: "#006241" }}>
                           <MapPin size={11} />
-                          {kmBetween(myCoords, [ev.venue_lat, ev.venue_lng]).toFixed(1)} km
+                          {distanceLabel(kmBetween(myCoords, [ev.venue_lat, ev.venue_lng]), coarse)}
                         </span>
                       )}
                     </div>

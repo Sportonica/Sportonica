@@ -20,6 +20,7 @@ import DateStrip from "@/components/shared/DateStrip";
 import LocationPicker from "@/components/shared/LocationPicker";
 import NotificationBell from "@/components/NotificationBell";
 import { useCity, inCity, kmFrom } from "@/lib/city";
+import { distanceLabel, isCoarseFix, isWithinKm } from "@/lib/distance";
 import { normalizeSport, SPORT_NAMES } from "@/lib/sports";
 import { useTheme } from "@/lib/hooks/useTheme";
 import { getDaySlots } from "@/lib/play/availability";
@@ -38,6 +39,7 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null, i
     return initialDate && initialDate >= today ? initialDate : today;
   });
   const [myCoords, setMyCoords] = useState<[number, number] | null>(null);
+  const [coarse, setCoarse] = useState(false);
   // Cards show how far each ground is. Only read GPS when the user has
   // already allowed it — never pop a permission prompt just for browsing.
   useEffect(() => {
@@ -45,7 +47,7 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null, i
     navigator.permissions.query({ name: "geolocation" }).then((st) => {
       if (st.state !== "granted") return;
       navigator.geolocation.getCurrentPosition(
-        (p) => setMyCoords([p.coords.latitude, p.coords.longitude]),
+        (p) => { setMyCoords([p.coords.latitude, p.coords.longitude]); setCoarse(isCoarseFix(p.coords.accuracy)); },
         () => {},
         { timeout: 8000 }
       );
@@ -93,7 +95,7 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null, i
     if (q.maxKm != null) {
       if (!myCoords || v.lat == null || v.lng == null) return false;
       const km = kmTo(v.lat, v.lng);
-      if (km == null || km > q.maxKm) return false;
+      if (km == null || !isWithinKm(km, q.maxKm, coarse)) return false;
     }
     if (q.minPrice != null || q.maxPrice != null) {
       const rates = v.courts.map((c) => Number(c.base_price)).filter((n) => n > 0);
@@ -236,7 +238,7 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null, i
           onNeedLocation={() => {
             if (myCoords || !navigator.geolocation) return;
             navigator.geolocation.getCurrentPosition(
-              (p) => setMyCoords([p.coords.latitude, p.coords.longitude]),
+              (p) => { setMyCoords([p.coords.latitude, p.coords.longitude]); setCoarse(isCoarseFix(p.coords.accuracy)); },
               () => setQ((cur) => ({ ...cur, maxKm: null })),
               { timeout: 8000 }
             );
@@ -361,7 +363,7 @@ export default function MosaicGrid({ venues, offers = {}, initialSport = null, i
                       <span className="fcard-book"><CalendarPlus size={14} /> Book</span>
                       {km != null && (
                         <span className="fcard-km">
-                          <Navigation size={13} /> {km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`} away
+                          <Navigation size={13} /> {distanceLabel(km, coarse)}{coarse && km < 2 ? "" : " away"}
                         </span>
                       )}
                     </div>

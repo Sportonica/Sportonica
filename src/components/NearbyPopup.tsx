@@ -4,6 +4,7 @@ import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { MapPin, X, Clock, Users, Loader2 } from "lucide-react";
 import { nearbyVenuesAndGames, type NearbyResult } from "@/lib/play/nearby";
+import { distanceLabel, isCoarseFix } from "@/lib/distance";
 import { sportColor, SPORT_NAMES } from "@/lib/sports";
 
 const KTM = "Asia/Kathmandu";
@@ -13,6 +14,7 @@ const KTM = "Asia/Kathmandu";
 export default function NearbyPopup() {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<NearbyResult | null>(null);
+  const [coarse, setCoarse] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [tab, setTab] = useState<"venues" | "games">("venues");
@@ -32,6 +34,7 @@ export default function NearbyPopup() {
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        setCoarse(isCoarseFix(pos.coords.accuracy));
         startTransition(async () => {
           try {
             setData(await nearbyVenuesAndGames(pos.coords.latitude, pos.coords.longitude));
@@ -115,7 +118,7 @@ export default function NearbyPopup() {
                         {(v.sports ?? []).slice(0, 3).join(" · ") || v.venue_type}
                       </div>
                     </div>
-                    <div className="nb-km">{v.km.toFixed(1)} km</div>
+                    <div className="nb-km">{distanceLabel(v.km, coarse)}</div>
                   </Link>
                 ))
               ) : (
@@ -137,7 +140,7 @@ export default function NearbyPopup() {
                         <Users size={10} /> {g.slots_remaining} left
                       </div>
                     </div>
-                    <div className="nb-km">{g.km.toFixed(1)} km</div>
+                    <div className="nb-km">{distanceLabel(g.km, coarse)}</div>
                   </Link>
                 ))
               )}
