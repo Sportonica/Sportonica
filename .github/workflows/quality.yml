@@ -5,23 +5,66 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Build validation only needs syntactically valid public values. Runtime
+  # deployments must provide their own real Supabase credentials.
+  NEXT_PUBLIC_SITE_URL: https://example.com
+  NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+
 jobs:
-  verify:
+  code:
+    name: ${{ matrix.script }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      # Build validation only needs syntactically valid public values. Runtime
-      # deployments must provide their own real Supabase credentials.
-      NEXT_PUBLIC_SITE_URL: https://example.com
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [lint, typecheck, build]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
+      - run: npm run ${{ matrix.script }}
+
+  # These scripts use only Node itself (22+, for --experimental-strip-types),
+  # so there is nothing to install.
+  tests:
+    name: test:${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [intelligence, validation, bulk, daily-news]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run test:${{ matrix.suite }}
+
+  # The one check main's branch protection requires. Keep this name: it
+  # passes only if every job above passed (a skipped or cancelled job fails it).
+  verify:
+    if: always()
+    needs: [code, tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          CODE: ${{ needs.code.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "code: $CODE, tests: $TESTS"
+          [ "$CODE" = success ] && [ "$TESTS" = success ]
