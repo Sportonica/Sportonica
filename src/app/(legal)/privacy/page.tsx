@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
       <div className="play-wrap" style={{ maxWidth: 760 }}>
         <div className="bk-panel">
           <h1 style={{ fontSize: 28, marginBottom: 6 }}>Privacy Policy</h1>
-          <p className="hint" style={{ marginBottom: 28 }}>Last updated: 2 October 2026</p>
+          <p className="hint" style={{ marginBottom: 28 }}>Last updated: 27 December 2026</p>
           <style>{`.legal-sec ul { padding-left: 20px; margin: 8px 0; } .legal-sec li { margin-bottom: 6px; } .legal-sec p { margin-bottom: 8px; }`}</style>
 
           <div className="legal-sec" style={{ fontSize: 14, lineHeight: 1.65, color: "var(--dim)", marginBottom: 8 }}>
@@ -73,9 +73,11 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               <b>Location.</b>{" "}If you allow it, the app reads your device&apos;s location to show how far
-              venues and games are from you and to sort them by distance. That location is used only on
-              your device: it isn&apos;t sent to or stored on our servers. You can turn it off at any time
-              in your device or browser settings; everything else keeps working.
+              venues and games are from you and to sort them by distance. When you open the
+              &ldquo;nearby&rdquo; list, your location is sent to our servers to find venues and games
+              around you. We use it only to answer that request and don&apos;t save it to your account.
+              You can turn it off at any time in your device or browser settings; everything else keeps
+              working.
             </p>
             <p>
               <b>Push notifications.</b>{" "}If you allow notifications in the mobile app, we store a
