@@ -33,10 +33,11 @@ export function FutsalClockFace({ state, rules, big = false }: { state: FutsalSt
   const secs = state.periodOpen ? elapsedAt(state.clock, now) : 0;
   const len = state.period >= 1 ? periodSeconds(state.period, rules) : rules.halfMinutes * 60;
   const over = state.periodOpen && secs > len;
+  // the server rendered these a moment earlier, so their seconds may differ when the page loads: the next tick corrects them
   return (
     <div className={`fs-clock${big ? " big" : ""}${state.periodOpen && !state.clock.running ? " stopped" : ""}`} aria-live="off">
-      <b className={over ? "over" : undefined}>{state.periodOpen ? mmss(Math.min(secs, len)) : "--:--"}</b>
-      {over ? <span className="fs-added">+{mmss(secs - len)}</span> : null}
+      <b suppressHydrationWarning className={over ? "over" : undefined}>{state.periodOpen ? mmss(Math.min(secs, len)) : "--:--"}</b>
+      {over ? <span suppressHydrationWarning className="fs-added">+{mmss(secs - len)}</span> : null}
       <span className="fs-period">
         {state.periodOpen ? `${PERIOD_NAME[state.period]}${state.clock.running ? "" : " · clock stopped"}` : null}
       </span>

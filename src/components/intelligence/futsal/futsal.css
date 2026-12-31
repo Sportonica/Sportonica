@@ -23,7 +23,7 @@
 .si-key-btn.fs-goal b { font-size: clamp(15px, 4.4vw, 19px); }
 .fs-goal-n { font-size: 30px; font-weight: 900; line-height: 1; }
 
-.si-key-btn.fs-team { border-width: 2px; display: grid; gap: 2px; justify-items: center; }
+.si-key-btn.fs-team { border-width: 2px; display: grid; align-content: center; gap: 2px; justify-items: center; }
 .si-key-btn.fs-team.a { border-color: color-mix(in srgb, var(--si-series-1) 60%, transparent); }
 .si-key-btn.fs-team.b { border-color: color-mix(in srgb, var(--si-series-2) 60%, transparent); }
 .si-key-btn.fs-team.a.on { background: color-mix(in srgb, var(--si-series-1) 22%, transparent); outline-color: var(--si-series-1); }
