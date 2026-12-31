@@ -36,6 +36,7 @@ import { swimEventKey, swimEventName, swimPerformance, type SwimEntry, type Swim
 import { isBoxScore, type BasketballState, type BoxScoreLine } from "./sports/basketball";
 import { checkBoxScoreSave } from "./boxScorePlan";
 import type { VolleyballState } from "./sports/volleyball";
+import { playerLines, type FutsalState } from "./sports/futsal";
 import { IN_PLAY, LIVE_CONTEST_COLUMNS, livePlayerLines, type LiveContestRow } from "./volleyballLive";
 import { checkSetScores, pointsScored, type SetScore, type VolleyballRules } from "./sports/volleyballRules";
 import {
@@ -396,15 +397,17 @@ export async function openMatchContest(matchId: string, rulesOverride?: Record<s
   const m = match as TournamentMatch;
   if (!m.team_a_id || !m.team_b_id) return fail("TEAMS_NOT_SET");
 
-  const { data: t, error: tErr } = await sb.from("tournaments").select("id, sport, scoring_rules").eq("id", m.tournament_id).maybeSingle();
+  const { data: t, error: tErr } = await sb.from("tournaments").select("id, sport, format, scoring_rules").eq("id", m.tournament_id).maybeSingle();
   if (tErr) return fail(tErr.message);
   if (!t) return fail("TOURNAMENT_NOT_FOUND");
   const sport = sportKeyFor(t.sport);
   if (!sport || sport === "swimming") return actionError(`${t.sport} matches are scored from the fixtures tab, not the live scorer.`);
 
   const engine = getEngine(sport);
+  // futsal: whether a level score must be settled, by the same test record_match_result() uses
+  const fixtureRules = sport === "futsal" ? { knockout: t.format !== "league" && m.stage !== "group" } : {};
   let rules: unknown;
-  try { rules = engine.resolveRules({ ...(t.scoring_rules ?? {}), ...(rulesOverride ?? {}) }); }
+  try { rules = engine.resolveRules({ ...(t.scoring_rules ?? {}), ...fixtureRules, ...(rulesOverride ?? {}) }); }
   catch (e) { return actionError(e instanceof RulesError ? `Scoring rules: ${e.message}` : "The tournament's scoring rules are invalid."); }
 
   const [a, b] = await Promise.all([sideContext(sb, m.team_a_id), sideContext(sb, m.team_b_id)]);
@@ -484,8 +487,40 @@ async function syncFixture(sb: Sb, row: ContestRow, env: MatchEnvelope, mirror: 
     });
     return error ? warn(error.message) : null;
   }
+  if (mirror.football) {
+    const f = mirror.football;
+    const { error } = await sb.rpc("record_match_result", {
+      ...base, p_score_a: f.regA, p_score_b: f.regB, p_score_a_et: f.etA, p_score_b_et: f.etB, p_score_a_pens: f.pensA, p_score_b_pens: f.pensB,
+    });
+    if (error) return warn(error.message);
+    return syncFootballPlayerStats(sb, row, env);
+  }
   const { error } = await sb.rpc("record_match_result", { ...base, p_score_a: mirror.scoreA, p_score_b: mirror.scoreB });
   return error ? warn(error.message) : null;
+}
+
+// Futsal: each player's goals, assists and cards go to the same table the
+// fixtures' stats form writes, so the leaderboard, player cards, fines and
+// the scorers under a result read them unchanged. Player of the match is
+// not scored live: whatever the organiser picked is kept. A player whose
+// figures were taken away by a correction is written back to zero.
+async function syncFootballPlayerStats(sb: Sb, row: ContestRow, env: MatchEnvelope): Promise<string | null> {
+  if (!row.match_id || env.status !== "completed" || env.result?.method !== "played") return null;
+  const lines = playerLines(env.sport as FutsalState, row.context);
+  const { data: existing, error: readErr } = await sb.from("tournament_match_player_stats").select("team_player_id, is_mom").eq("match_id", row.match_id);
+  if (readErr) return `The result was saved, but player figures could not be updated: ${friendlyTournamentError(readErr.message)}`;
+  const mom = new Map(((existing ?? []) as { team_player_id: string; is_mom: boolean }[]).map((r) => [r.team_player_id, r.is_mom]));
+  const ids = new Set([...lines.keys(), ...mom.keys()]);
+  if (!ids.size) return null;
+  const stats = [...ids].map((id) => {
+    const l = lines.get(id);
+    return {
+      team_player_id: id, goals: l?.goals ?? 0, assists: l?.assists ?? 0, is_mom: mom.get(id) ?? false,
+      yellow_cards: Math.min(l?.yellow_cards ?? 0, 2), red_card: (l?.red_cards ?? 0) > 0,
+    };
+  });
+  const { error } = await sb.rpc("record_match_player_stats", { p_match_id: row.match_id, p_stats: stats });
+  return error ? `The result was saved, but player figures could not be updated: ${friendlyTournamentError(error.message)}` : null;
 }
 
 // ── POST /matches/:id/events (and start, pause, resume, complete) ──
@@ -1539,6 +1574,8 @@ export async function basketballScoringModes(tournamentId: string): Promise<Reco
   const out: Record<string, { contestId: string; mode: "box" | "live" }> = {};
   for (const c of contests) {
     if (!c.matchId) continue;
+    // futsal: opening the live scorer decides nothing until the match is started there, so the final score can still be typed in
+    if (c.sport === "futsal" && c.lastSeq === 0) continue;
     const st = c.state as BasketballState | null;
     const entered = c.sport === "volleyball" ? (c.state as VolleyballState | null)?.manual === true : !!st && isBoxScore(st);
     out[c.matchId] = { contestId: c.id, mode: entered ? "box" : "live" };
@@ -1605,6 +1642,8 @@ export async function getMatchHighlights(tournamentId: string): Promise<Record<s
     } else if (c.sport === "cricket") {
       best((r) => n(r, "batRuns"), (r) => `${n(r, "batRuns")} (${n(r, "batBalls")})`);
       best((r) => n(r, "wickets") * 1000 - n(r, "bowlRuns"), (r) => `${n(r, "wickets")}/${n(r, "bowlRuns")}`);
+    } else if (c.sport === "futsal") {
+      best((r) => n(r, "goals") * 10 + n(r, "assists"), (r) => [n(r, "goals") ? `${n(r, "goals")} goal${n(r, "goals") === 1 ? "" : "s"}` : null, n(r, "assists") ? `${n(r, "assists")} ast` : null].filter(Boolean).join(" · "));
     }
     const periods = c.summary?.view?.periods ?? null;
     out[c.match_id] = {

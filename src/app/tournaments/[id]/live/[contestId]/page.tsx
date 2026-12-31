@@ -54,7 +54,7 @@ export default async function MatchCentrePage({ params }: { params: Params }) {
   if (!contest || contest.tournamentId !== tournament.id) notFound();
   // cricket has its own match centre: scorecard, commentary and the chase
   if (contest.sport === "cricket") return <CricketMatchCentre initial={contest} tournamentName={tournament.name} canScore={canScore} />;
-  if (contest.sport === "volleyball") {
+  if (contest.sport === "volleyball" || contest.sport === "futsal") {
     const [info, venue, logos] = await Promise.all([contest.matchId ? getMatchInfo(contest.matchId) : null, getDisplayVenueName(tournament), getMatchLogos(tournament.id, contest)]);
     return <MatchCentre initial={contest} tournamentName={tournament.name} canScore={canScore}
       matchInfo={{ venue: venue ?? null, court: info?.court ?? null, startsAt: info?.startsAt ?? null, round: info?.round ?? null, logos }} />;

@@ -14,7 +14,10 @@ const ORDER = ["live", "paused", "scheduled", "postponed", "completed", "abandon
 export default async function LiveScoringStrip({ tournamentId, sport }: { tournamentId: string; sport: string }) {
   if (!sportKeyFor(sport)) return null;
   const [res, canScore] = await Promise.all([listTournamentContests(tournamentId), canScoreTournament(tournamentId)]);
-  const contests = isActionError(res) ? [] : [...res].sort((x, y) => ORDER.indexOf(x.status) - ORDER.indexOf(y.status));
+  const contests = isActionError(res) ? [] : res
+    // futsal opened in the scorer but never started: its result may be entered by hand instead
+    .filter((c) => c.sport !== "futsal" || c.lastSeq > 0)
+    .sort((x, y) => ORDER.indexOf(x.status) - ORDER.indexOf(y.status));
   if (!contests.length && !canScore) return null;
 
   return (

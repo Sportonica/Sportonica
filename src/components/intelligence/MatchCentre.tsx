@@ -15,6 +15,7 @@ import { SPORTS_WITH_QUESTIONS } from "@/lib/intelligence/capabilities";
 import type { SwimPerformance } from "@/lib/intelligence/sports/swimming";
 import { useLiveContest } from "./useLiveContest";
 import VolleyballMatchPanel, { type VolleyballMatchInfo } from "./volleyball/VolleyballMatchPanel";
+import FutsalMatchPanel from "./futsal/FutsalMatchPanel";
 import type { VolleyballState } from "@/lib/intelligence/sports/volleyball";
 import { ChartView, Insights, RulesGuide, ScoreCard, StatCards, StatTableView, Timeline } from "./views";
 import "./intelligence.css";
@@ -104,6 +105,7 @@ export default function MatchCentre({ initial, tournamentName, canScore, matchIn
         {tab === "Live" ? (
           <>
             {contest.sport === "volleyball" ? <VolleyballMatchPanel contest={contest} tournamentName={tournamentName} info={matchInfo} /> : null}
+            {contest.sport === "futsal" ? <FutsalMatchPanel contest={contest} /> : null}
             <div className="si-card">
               <h2 className="si-h2">At a glance</h2>
               <div className="si-notes">{contest.summary.lines.map((l, i) => <span key={i}>{l}</span>)}</div>
